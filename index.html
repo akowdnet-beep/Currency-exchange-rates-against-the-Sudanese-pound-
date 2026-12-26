@@ -292,7 +292,7 @@ body{min-height:100vh;color:var(--tx);background:linear-gradient(160deg,var(--bg
 <script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
 <script>
 const $=id=>document.getElementById(id);
-const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+const esc=s=>String(s==null?'':s).replace(/&/g,'\x26amp;').replace(/</g,'\x26lt;').replace(/>/g,'\x26gt;').replace(/"/g,'\x26quot;').replace(/'/g,'\x26#39;');
 const fmt=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:2});
 const firebaseConfig={apiKey:"AIzaSyBaNzcKyxt8s3RwSumW_OOG8-KY2-IcYAk",authDomain:"sudan-fx-rates-akowd.firebaseapp.com",projectId:"sudan-fx-rates-akowd",storageBucket:"sudan-fx-rates-akowd.firebasestorage.app",messagingSenderId:"979272213866",appId:"1:979272213866:web:1bacbd7074ed27c1cb7113"};
 const CK='fx_cache_v1',WA='249116807035';
