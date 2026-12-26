@@ -1,0 +1,603 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl" data-theme="default" data-fx="glass" data-led="rainbow" data-bg="cycle"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#06231a" id="tcm">
+<link rel="manifest" href="manifest.json">
+<link rel="icon" href="icon.svg">
+<title>أسعار الجنيه السوداني في السوق الموازي</title>
+<style>
+:root{--bg1:#04130d;--bg2:#0b3d2a;--gold:#f0c24b;--g:#2ee59d;--r:#ff6b6b;--tx:#eef7f2;--mut:#9db8aa;--glass:rgba(255,255,255,.08);--glass2:rgba(255,255,255,.13);--bd:rgba(255,255,255,.16);--sh:0 10px 34px rgba(0,0,0,.38);--acc1:#0b6b3a;--acc2:#16a05a;--hue:hueG;--hdbg:#0d3a29}
+/* ===== الثيمات ===== */
+[data-theme=red]{--hdbg:#3d1212;--bg1:#1c0606;--bg2:#4d1111;--acc1:#8e1b1b;--acc2:#e04a3f;--hue:hueR;--mut:#c9a3a3}
+[data-theme=dark]{--hdbg:#161b27;--bg1:#06070b;--bg2:#161b26;--acc1:#2c3e5f;--acc2:#4f6fa8;--hue:hueD;--glass:rgba(255,255,255,.06);--mut:#98a2b5}
+[data-theme=light]{--hdbg:#f7fcf9;--bg1:#eaf5ef;--bg2:#cde7d9;--tx:#0e2a1d;--mut:#4f6b5c;--glass:rgba(255,255,255,.6);--glass2:rgba(255,255,255,.85);--bd:rgba(255,255,255,.9);--sh:0 10px 30px rgba(11,107,58,.18);--g:#0e9f5f;--r:#d6453d}
+*{box-sizing:border-box;margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;color:var(--tx);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;padding-bottom:calc(40px + env(safe-area-inset-bottom));overflow-x:hidden}
+
+/* ===== الظلال الملونة المتحركة (30 ثانية، نفس الدرجة) ===== */
+.bgb{position:fixed;border-radius:50%;filter:blur(80px);z-index:-1;pointer-events:none;opacity:.55;will-change:transform,background-color;
+  animation:drift 18s ease-in-out infinite alternate,var(--hue) 30s linear infinite}
+.b1{width:360px;height:360px;top:-90px;right:-90px}
+.b2{width:320px;height:320px;bottom:-100px;left:-80px;animation-duration:23s,30s;animation-delay:-6s,0s;opacity:.5}
+.b3{width:280px;height:280px;top:38%;left:28%;animation-duration:29s,30s;animation-delay:-12s,0s;opacity:.38}
+/* أوضاع الخلفية من لوحة الإدارة */
+[data-bg=move] .bgb{animation-name:drift;background-color:var(--acc2)}
+[data-bg=still] .bgb{animation:none;background-color:var(--acc2)}
+[data-bg=off] .bgb{display:none}
+@keyframes drift{0%{transform:translate(0,0) scale(1)}35%{transform:translate(70px,-50px) scale(1.18)}70%{transform:translate(-60px,70px) scale(.92)}100%{transform:translate(40px,40px) scale(1.12)}}
+@keyframes hueG{0%,100%{background-color:hsl(147,72%,40%)}10%{background-color:hsl(120,72%,40%)}20%{background-color:hsl(80,72%,40%)}30%{background-color:hsl(40,72%,40%)}40%{background-color:hsl(14,72%,40%)}50%{background-color:hsl(2,72%,40%)}60%{background-color:hsl(14,72%,40%)}70%{background-color:hsl(40,72%,40%)}80%{background-color:hsl(80,72%,40%)}90%{background-color:hsl(120,72%,40%)}}
+@keyframes hueR{0%,100%{background-color:hsl(2,76%,40%)}50%{background-color:hsl(26,80%,42%)}}
+@keyframes hueD{0%,100%{background-color:hsl(215,55%,36%)}50%{background-color:hsl(268,50%,38%)}}
+
+.glass{background:var(--glass);backdrop-filter:blur(18px) saturate(140%);-webkit-backdrop-filter:blur(18px) saturate(140%);border:1px solid var(--bd);box-shadow:var(--sh);border-radius:20px}
+
+/* ===== الهيدر ===== */
+.hw{position:fixed;top:0;left:0;right:0;z-index:40;display:flex;align-items:center;padding:calc(8px + env(safe-area-inset-top)) 12px 8px 12px;padding-inline-start:2px;background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;transform:translateZ(0)}
+.hd.glass{background:none;border:0;box-shadow:none;border-radius:0;backdrop-filter:none;-webkit-backdrop-filter:none}
+.mb{align-self:flex-start;margin-top:-4px;width:42px;height:46px;flex:none;background:none;border:0;color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;position:relative;padding:0}
+.mb svg{width:27px;height:27px;filter:drop-shadow(0 1px 4px #0007)}
+.mb:active{transform:scale(.9)}
+.bdot{position:absolute;top:8px;inset-inline-end:6px;width:11px;height:11px;border-radius:50%;background:#ff4d4d;border:2px solid var(--bg2);display:none}
+.bdot.on{display:block}
+.hd{flex:1;min-width:0;padding:4px 6px;display:flex;flex-direction:column;align-items:stretch;gap:3px}
+.hd h1{font-size:clamp(10.5px,3.5vw,22px);line-height:1.4;text-align:center;white-space:nowrap;font-weight:700}
+.hd .sub{font-size:clamp(9.5px,2.9vw,13px);text-align:center;color:var(--gold);white-space:nowrap}
+.hr{display:flex;justify-content:center;align-items:center;margin-top:5px}
+.hd .lg{width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--acc1),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:20px;box-shadow:0 4px 14px #0004;animation:pls 3s ease-in-out infinite}
+.live{font-size:11.5px;color:var(--mut);display:flex;align-items:center;justify-content:center;gap:6px;text-align:center}
+.live i{width:8px;height:8px;border-radius:50%;background:var(--g);box-shadow:0 0 0 0 var(--g);animation:dot 1.8s infinite;flex:none}
+.live.off i{background:#e0a31c;animation:none}
+@keyframes dot{70%{box-shadow:0 0 0 8px transparent}100%{box-shadow:0 0 0 0 transparent}}
+@keyframes pls{50%{transform:scale(1.06)}}
+.ib{width:40px;height:40px;border-radius:12px;border:1px solid var(--bd);background:var(--glass2);color:var(--tx);font-size:17px;cursor:pointer;display:flex;align-items:center;justify-content:center;transition:.2s;position:relative;flex:none}
+.ib:active{transform:scale(.92)}
+.wrap{max-width:1100px;margin:auto;padding:12px}
+
+/* ===== البانر ===== */
+.ban{display:none;align-items:flex-start;gap:10px;padding:14px;margin-bottom:12px;animation:in .6s both;position:relative;overflow:hidden}
+.ban.on{display:flex}
+.ban::before{content:"";position:absolute;inset-block:0;inset-inline-start:0;width:5px;background:var(--gold)}
+.ban.warn::before{background:#ff9f43}.ban.good::before{background:var(--g)}
+.ban .ic{font-size:22px;flex:none;animation:pls 2.4s infinite}
+.ban .tx{flex:1;font-size:14px;line-height:1.8;white-space:pre-wrap}
+.ban .tm{font-size:11px;color:var(--mut);margin-top:4px}
+.ban .x{background:none;border:0;color:var(--mut);font-size:18px;cursor:pointer}
+
+/* ===== الشريط المتحرك ===== */
+.tkw{overflow:hidden;direction:ltr;padding:10px 0;margin-bottom:12px;border-radius:8px}
+.tk{display:flex;width:max-content;animation:tick 40s linear infinite}
+.tkw:hover .tk{animation-play-state:paused}
+@keyframes tick{to{transform:translateX(-50%)}}
+.ti{direction:rtl;padding:0 20px;font-size:13.5px;white-space:nowrap;display:flex;gap:6px;align-items:center;border-left:1px solid var(--bd)}
+[dir=ltr] .ti{direction:ltr}
+.ti b{color:var(--gold)}
+.up{color:var(--g)}.dn{color:var(--r)}.eq{color:var(--mut)}
+
+.sr{position:relative;margin-bottom:12px}
+.sr input{width:100%;padding:14px;padding-inline-end:46px;border-radius:16px;border:1px solid var(--bd);background:var(--glass);backdrop-filter:blur(14px);color:var(--tx);font-size:15px;outline:none;transition:.25s}
+.sr input:focus{border-color:var(--gold);box-shadow:0 0 0 4px #f0c24b22}
+.sr span{position:absolute;inset-inline-end:15px;top:50%;transform:translateY(-50%);opacity:.7}
+.sr input::placeholder{color:var(--mut)}
+
+/* ===== البطاقات: التأثير يُختار من لوحة الإدارة (data-fx) ===== */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(310px,100%),1fr));gap:12px}
+.cc{padding:14px;cursor:pointer;transition:transform .25s,box-shadow .25s;animation:in .55s both;position:relative;overflow:hidden;isolation:isolate;
+  background:linear-gradient(135deg,rgba(255,255,255,.14),rgba(255,255,255,.05));
+  box-shadow:var(--sh),inset 0 1px 0 rgba(255,255,255,.35),inset 0 -1px 0 rgba(255,255,255,.08)}
+.cc::before,.cc::after{content:"";position:absolute;pointer-events:none;display:none}
+.cc>*{position:relative;z-index:1}
+[data-led=rainbow]{--ledstops:#ff2d55,#ffd60a,#30d158,#0a84ff,#bf5af2,#ff2d55;--lc:#a78bfa}
+[data-led=accent]{--ledstops:var(--acc1),var(--acc2),#fff,var(--acc2),var(--acc1);--lc:var(--acc2)}
+[data-led=green]{--ledstops:#0b6b3a,#2ee59d,#fff,#2ee59d,#0b6b3a;--lc:#2ee59d}
+[data-led=red]{--ledstops:#7f1010,#ff4d4d,#fff,#ff4d4d,#7f1010;--lc:#ff4d4d}
+[data-led=gold]{--ledstops:#a97c0a,#ffd54a,#fff,#ffd54a,#a97c0a;--lc:#f0c24b}
+[data-led=blue]{--ledstops:#123a7a,#4aa3ff,#fff,#4aa3ff,#123a7a;--lc:#4aa3ff}
+/* زجاج متحرك */
+[data-fx=glass] .cc::before{display:block;width:75%;aspect-ratio:1;border-radius:50%;top:-45%;right:-20%;z-index:-1;
+  background:radial-gradient(circle,rgba(255,255,255,.28),transparent 65%);animation:glow calc(9s*var(--sp,1)) ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+[data-fx=glass] .cc::after,[data-fx=shine] .cc::after{display:block;top:-10%;left:-70%;width:45%;height:120%;z-index:0;
+  background:linear-gradient(100deg,transparent,rgba(255,255,255,.22),transparent);transform:skewX(-20deg);animation:shine calc(7s*var(--sp,1)) ease-in-out infinite;animation-delay:var(--d,0s)}
+/* LED: إطار مضيء يدور حول البطاقة */
+@property --ang{syntax:'<angle>';initial-value:0deg;inherits:false}
+[data-fx=led] .cc::before{display:block;inset:0;border-radius:inherit;padding:2.5px;z-index:2;
+  background:conic-gradient(from var(--ang),var(--ledstops));
+  -webkit-mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);-webkit-mask-composite:xor;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;
+  animation:ang calc(4s*var(--sp,1)) linear infinite}
+[data-fx=led] .cc::after{display:block;inset:0;border-radius:inherit;box-shadow:inset 0 0 24px var(--lc);z-index:0;animation:ledp calc(3s*var(--sp,1)) ease-in-out infinite alternate}
+/* نيون: توهّج نابض */
+[data-fx=neon] .cc{border-color:var(--lc);animation:in .55s both,neon calc(2.6s*var(--sp,1)) ease-in-out infinite alternate}
+/* شفق: تدرج لوني متدفق */
+[data-fx=aurora] .cc::before{display:block;inset:0;z-index:-1;opacity:.3;filter:blur(6px);
+  background:linear-gradient(115deg,transparent 10%,var(--acc2) 30%,var(--gold) 50%,var(--acc1) 70%,transparent 90%);background-size:300% 100%;
+  animation:aur calc(10s*var(--sp,1)) ease-in-out infinite alternate;animation-delay:var(--d,0s)}
+@keyframes glow{0%{transform:translate(0,0) scale(1);opacity:.7}50%{transform:translate(-30%,40%) scale(1.25);opacity:1}100%{transform:translate(-60%,10%) scale(.9);opacity:.6}}
+@keyframes shine{0%,55%{left:-70%}100%{left:150%}}
+@keyframes ang{to{--ang:360deg}}
+@keyframes ledp{from{opacity:.2}to{opacity:.65}}
+@keyframes neon{from{box-shadow:var(--sh),0 0 5px var(--lc),0 0 12px var(--lc),inset 0 0 6px var(--lc)}to{box-shadow:var(--sh),0 0 12px var(--lc),0 0 30px var(--lc),inset 0 0 14px var(--lc)}}
+@keyframes aur{from{background-position:0 0}to{background-position:100% 0}}
+.cc:hover{transform:translateY(-4px)}
+.cc:active{transform:scale(.98)}
+.cc.flash{animation:fl2 1.6s ease}
+@keyframes fl2{0%,100%{box-shadow:var(--sh)}30%{box-shadow:0 0 0 3px var(--gold),0 0 28px #f0c24b88}}
+@keyframes in{from{opacity:0;transform:translateY(22px) scale(.97)}to{opacity:1;transform:none}}
+.top{display:flex;align-items:center;gap:12px;padding:10px 12px;border-radius:14px;background:var(--glass2);border:1px solid var(--bd);box-shadow:inset 0 0 14px #ffffff12}
+.top .cf{font-size:32px;line-height:1;flex:none}
+.top .nm{min-width:0}
+.top .nm b{display:block;font-size:16.5px;line-height:1.3;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.top .nm span{font-size:12px;color:var(--mut)}
+/* ملحوظة العملة (من لوحة الإدارة) */
+.top .nm .nt2{display:block;font-size:11px;line-height:1.55;margin-top:3px;color:var(--gold);white-space:normal;overflow-wrap:anywhere}
+.top .chg{margin-inline-start:auto;font-size:12.5px;font-weight:700;white-space:nowrap}
+.bot{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:12px}
+.bot.one{grid-template-columns:1fr}
+.pp{border-radius:14px;padding:10px 6px 8px;text-align:center;background:var(--glass2);border:1px solid var(--bd)}
+.pp span{display:block;font-size:12.5px;color:var(--mut)}
+.pp b{display:block;direction:ltr;font-size:clamp(24px,7.4vw,34px);font-weight:800;line-height:1.2;letter-spacing:.3px}
+.bot.one .pp{padding:14px 6px 12px}
+.bot.one .pp b{font-size:clamp(34px,11vw,48px)}
+.pp small{font-size:10.5px;color:var(--mut)}
+.pp.sell b{color:var(--gold)}
+.sparkw{margin-top:10px;display:flex;align-items:center;gap:12px}
+.spk{flex:1;min-width:0}
+.sparkw .chg{flex:none;font-size:13px;font-weight:700;white-space:nowrap}
+.spk svg{width:100%;height:26px;display:block}
+.sk{height:170px;background:linear-gradient(90deg,var(--glass) 25%,var(--glass2) 50%,var(--glass) 75%);background-size:200% 100%;animation:sh 1.4s infinite;border-radius:20px}
+@keyframes sh{to{background-position:-200% 0}}
+.empty{text-align:center;color:var(--mut);padding:40px 10px}
+.ft{text-align:center;color:var(--mut);font-size:12px;line-height:1.9;padding:22px 10px}
+.ft b{color:var(--gold)}
+.ft .svc{display:block;margin-top:14px;font-size:13.5px;font-weight:700;color:var(--gold)!important;text-decoration:none;opacity:1;visibility:visible}
+.ft .rts{margin-top:3px;font-size:12px;font-weight:700;color:#ff4d4d}
+#off{display:none;margin:8px 12px 0;padding:9px;text-align:center;font-size:13px;color:#ffd27a;border-radius:14px;background:#a36a0033;border:1px solid #a36a0066}
+
+/* ===== نافذة المحوّل ===== */
+#ov{position:fixed;inset:0;background:#000a;backdrop-filter:blur(4px);z-index:50;display:none;align-items:flex-end;justify-content:center;animation:fd .25s}
+#ov.on{display:flex}
+@keyframes fd{from{opacity:0}}
+.sh{width:100%;max-width:520px;padding:18px 18px calc(22px + env(safe-area-inset-bottom));border-radius:28px 28px 0 0;background:var(--bg2);animation:up .35s cubic-bezier(.2,.9,.3,1.1);max-height:92vh;overflow:auto}
+[data-theme=light] .sh{background:#f4fbf7}
+@keyframes up{from{transform:translateY(100%)}}
+.sh .gr{width:44px;height:5px;border-radius:3px;background:var(--bd);margin:0 auto 14px}
+.sh h3{display:flex;align-items:center;gap:10px;font-size:18px;margin-bottom:14px}
+.sh .fl{width:44px;height:44px;border-radius:14px;background:var(--glass2);border:1px solid var(--bd);display:flex;align-items:center;justify-content:center;font-size:24px;flex:none}
+.sh label{display:block;font-size:12.5px;color:var(--mut);margin:10px 2px 5px}
+.sh input{width:100%;padding:14px;border-radius:14px;border:1px solid var(--bd);background:var(--glass);color:var(--tx);font-size:18px;outline:none;direction:ltr;text-align:center}
+.sh input:focus{border-color:var(--gold)}
+.sw{text-align:center;font-size:20px;margin:6px 0;opacity:.7}
+.nt{font-size:11.5px;color:var(--mut);line-height:1.8;margin-top:12px;text-align:center}
+.cl{width:100%;margin-top:14px;padding:13px;border:0;border-radius:14px;background:linear-gradient(135deg,var(--acc1),var(--acc2));color:#fff;font-size:15px;cursor:pointer}
+
+/* ===== القائمة الجانبية ===== */
+#dro{position:fixed;inset:0;background:#0008;backdrop-filter:blur(3px);z-index:60;opacity:0;pointer-events:none;transition:opacity .25s}
+#dro.on{opacity:1;pointer-events:auto}
+.dr{position:fixed;top:0;bottom:0;width:min(84vw,330px);z-index:61;padding:calc(18px + env(safe-area-inset-top)) 16px calc(18px + env(safe-area-inset-bottom));overflow:auto;
+  background:linear-gradient(170deg,var(--bg1),var(--bg2));border:1px solid var(--bd);box-shadow:0 0 50px #0009;transition:transform .3s cubic-bezier(.2,.8,.2,1)}
+[dir=rtl] .dr{right:0;transform:translateX(106%);border-radius:24px 0 0 24px}
+[dir=ltr] .dr{left:0;transform:translateX(-106%);border-radius:0 24px 24px 0}
+.dr.on{transform:none!important}
+.dr .dh{display:flex;align-items:center;gap:10px;margin-bottom:6px}
+.dr .dh b{font-size:16px;flex:1}
+.mh{font-size:12px;color:var(--mut);margin:18px 4px 8px}
+.seg{display:grid;gap:8px}.seg.c2{grid-template-columns:1fr 1fr}
+.seg button{display:flex;align-items:center;justify-content:center;gap:8px;padding:12px 8px;border-radius:12px;border:1px solid var(--bd);background:var(--glass);color:var(--tx);cursor:pointer;font-size:14px}
+.seg button.on{background:linear-gradient(135deg,var(--acc1),var(--acc2));color:#fff;border-color:transparent;font-weight:700}
+.seg .sw2{width:16px;height:16px;border-radius:50%;border:1px solid #fff6;flex:none}
+.mi{display:flex;align-items:center;gap:12px;padding:13px 12px;border-radius:14px;background:var(--glass);border:1px solid var(--bd);margin-bottom:8px;color:var(--tx);text-decoration:none;font-size:14.5px;cursor:pointer;width:100%;text-align:start}
+.mi svg{width:22px;height:22px;flex:none}
+.mi .ico{font-size:20px;width:22px;text-align:center;flex:none}
+.mi small{display:block;color:var(--mut);font-size:12px;direction:ltr;text-align:start;margin-top:1px}
+.mi .nb{margin-inline-start:auto;background:#ff4d4d;color:#fff;border-radius:20px;min-width:22px;padding:1px 7px;font-size:12px;text-align:center;display:none}
+.mi .nb.on{display:block}
+
+/* ===== الدردشة ===== */
+#chat{position:fixed;inset:0;height:100dvh;z-index:70;display:none;flex-direction:column;background:linear-gradient(160deg,var(--bg1),var(--bg2));animation:fd .2s}
+#chat.on{display:flex}
+.chh{display:flex;align-items:center;gap:10px;padding:calc(12px + env(safe-area-inset-top)) 14px 12px;border-bottom:1px solid var(--bd);background:var(--glass)}
+.chh b{flex:1;font-size:16px}
+.chn{padding:8px 14px 0}
+.chn input{width:100%;padding:10px 12px;border-radius:12px;border:1px solid var(--bd);background:var(--glass);color:var(--tx);font-size:16px;outline:none}
+#cmsgs{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:8px}
+.bb{max-width:82%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.bb small{display:block;font-size:10.5px;opacity:.7;margin-top:3px}
+.bb.me{align-self:flex-start;background:linear-gradient(135deg,var(--acc1),var(--acc2));color:#fff;border-end-start-radius:4px}
+.bb.ad{align-self:flex-end;background:var(--glass2);border:1px solid var(--bd);border-end-end-radius:4px}
+.cmt{text-align:center;color:var(--mut);font-size:13px;line-height:1.9;margin:auto;padding:20px}
+.chf{display:flex;gap:8px;padding:10px 12px calc(10px + env(safe-area-inset-bottom));border-top:1px solid var(--bd);background:var(--glass)}
+.chf input{flex:1;padding:12px 14px;border-radius:22px;border:1px solid var(--bd);background:var(--glass);color:var(--tx);font-size:16px;outline:none;min-width:0}
+.chf button{width:46px;height:46px;border-radius:50%;border:0;background:linear-gradient(135deg,var(--acc1),var(--acc2));color:#fff;cursor:pointer;display:flex;align-items:center;justify-content:center;flex:none}
+.chf button svg{width:21px;height:21px}
+[dir=rtl] .chf button svg{transform:scaleX(-1)}
+/* زر مشاركة البطاقة + معاينة الصورة */
+.sall{display:none;align-items:center;justify-content:center;gap:10px;width:100%;margin-top:14px;padding:15px;border:0;border-radius:16px;background:linear-gradient(135deg,var(--acc1),var(--acc2));color:#fff;font-size:15.5px;font-weight:700;cursor:pointer;box-shadow:0 8px 24px #0004}
+.sall svg{width:21px;height:21px}
+.sall:active{transform:scale(.98)}
+.cs{flex:none;width:36px;height:36px;border-radius:11px;border:1px solid var(--bd);background:var(--glass2);color:var(--tx);display:flex;align-items:center;justify-content:center;cursor:pointer;padding:0}
+.cs svg{width:18px;height:18px}
+.cs:active{transform:scale(.9)}
+#imo{position:fixed;inset:0;z-index:80;background:#000c;display:none;align-items:center;justify-content:center;padding:16px;animation:fd .2s}
+#imo.on{display:flex}
+.imb{width:100%;max-width:420px;display:flex;flex-direction:column;gap:10px;align-items:stretch}
+.imb img{width:100%;max-height:66vh;object-fit:contain;border-radius:18px;box-shadow:0 10px 40px #0009}
+.imb .cl{margin:0}
+.imb .cl.s2{background:var(--glass2);border:1px solid var(--bd);color:var(--tx)}
+#toast{position:fixed;bottom:calc(26px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(30px);background:#111d;color:#fff;padding:11px 20px;border-radius:22px;font-size:14px;opacity:0;transition:.3s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+@media(min-width:700px){.wrap{padding:18px}.pp b{font-size:32px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+</style></head><body>
+<div class="bgb b1"></div><div class="bgb b2"></div><div class="bgb b3"></div>
+
+<div class="hw">
+  <button class="mb" id="bmn" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg><i class="bdot" id="bdot"></i></button>
+  <div class="hd glass">
+    <h1 id="ttl"></h1>
+    <div class="sub" data-i="all"></div>
+    <div class="hr">
+      <div class="live" id="lv"><i></i><span id="lt"></span></div>
+    </div>
+  </div>
+</div>
+<div id="off" data-i="offline"></div>
+
+<div class="wrap">
+  <div class="ban glass" id="ban"><div class="ic" id="bic">📢</div><div style="flex:1"><div class="tx" id="btx"></div><div class="tm" id="btm"></div></div><button class="x" id="bx">✕</button></div>
+  <div class="tkw glass" id="tkw" style="display:none"><div class="tk" id="tk"></div></div>
+  <div class="sr"><input id="q" data-ip="search" autocomplete="off"><span>🔍</span></div>
+  <div class="grid" id="gr"><div class="sk"></div><div class="sk"></div><div class="sk"></div><div class="sk"></div></div>
+  <button class="sall" id="sall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"></path></svg><span data-i="share_all"></span></button>
+  <div class="ft" id="ft"></div>
+</div>
+
+<!-- القائمة الجانبية -->
+<div id="dro"></div>
+<aside class="dr" id="dr">
+  <div class="dh"><div style="width:38px;height:38px;border-radius:12px;background:linear-gradient(135deg,var(--acc1),var(--acc2));display:flex;align-items:center;justify-content:center;font-size:20px">💱</div><b data-i="menu"></b><button class="ib" id="dcl">✕</button></div>
+
+  <div class="mh" data-i="lang"></div>
+  <div class="seg c2" id="sgl"><button data-l="ar">العربية</button><button data-l="en">English</button></div>
+
+  <div class="mh" data-i="theme"></div>
+  <div class="seg c2" id="sgt">
+    <button data-t="default"><i class="sw2" style="background:linear-gradient(135deg,#0b6b3a,#2ee59d)"></i><span data-i="th_default"></span></button>
+    <button data-t="red"><i class="sw2" style="background:linear-gradient(135deg,#8e1b1b,#ff6b5a)"></i><span data-i="th_red"></span></button>
+    <button data-t="light"><i class="sw2" style="background:linear-gradient(135deg,#eaf5ef,#9fd6b9)"></i><span data-i="th_light"></span></button>
+    <button data-t="dark"><i class="sw2" style="background:linear-gradient(135deg,#06070b,#4f6fa8)"></i><span data-i="th_dark"></span></button>
+  </div>
+
+  <div class="mh" data-i="actions"></div>
+  <button class="mi" id="msh"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"></path></svg><span data-i="share"></span></button>
+  <button class="mi" id="mapp"><span class="ico">📲</span><span data-i="shareapp"></span></button>
+  <button class="mi" id="mch"><span class="ico">💬</span><span data-i="chat"></span><span class="nb" id="cnb"></span></button>
+
+  <div class="mh" data-i="contact"></div>
+  <a class="mi" id="mwa" target="_blank" rel="noopener"><span class="ico">📞</span><div><span data-i="whatsapp"></span><small>+249116807035</small></div></a>
+  <a class="mi" id="mem" href="mailto:akowdnet@gmail.com"><span class="ico">✉️</span><div><span data-i="email"></span><small>akowdnet@gmail.com</small></div></a>
+</aside>
+
+<!-- الدردشة -->
+<div id="chat">
+  <div class="chh"><button class="ib" id="chx">✕</button><b data-i="chat_title"></b></div>
+  <div class="chn"><input id="cname" data-ip="chat_name" maxlength="40"></div>
+  <div id="cmsgs"></div>
+  <div class="chf"><input id="cin" data-ip="chat_ph" maxlength="1000" autocomplete="off"><button id="csend" aria-label="send"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M22 2L11 13M22 2l-7 20-4-9-9-4z"></path></svg></button></div>
+</div>
+
+<div id="imo"><div class="imb"><img id="imgp" alt=""><button class="cl" id="imsh"></button><button class="cl s2" id="imsv"></button><button class="cl s2" id="imsp"></button><button class="cl s2" id="imcl"></button></div></div>
+<div id="ov"><div class="sh glass" id="sh"></div></div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+const fmt=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const firebaseConfig={apiKey:"AIzaSyBnCZ7tyP5-j8Uh7WAdmhyzttz295bxwVY",authDomain:"my-audio-quran.firebaseapp.com",projectId:"my-audio-quran",storageBucket:"my-audio-quran.firebasestorage.app",messagingSenderId:"210886407041",appId:"1:210886407041:web:511e6903cd23bbaaf2ee80"};
+const CK='fx_cache_v1',WA='249116807035';
+const LS={g:k=>{try{return localStorage.getItem(k)}catch(e){return null}},s:(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}}};
+let S={},C=[],q='',cur=null,flashSet=new Set(),first=true,DB=null,unreadUser=0,chatUnsub=null;
+let lang=LS.g('fx_lang')==='en'?'en':'ar',themeName=LS.g('fx_theme')||'default';
+
+/* ===== النصوص (عربي / إنجليزي) ===== */
+const T={
+ ar:{title:'أسعار الجنيه السوداني في السوق الموازي',upd:'آخر تحديث: ',direct:'أسعار مباشرة',offline:'📡 لا يوجد اتصال — تُعرض آخر أسعار محفوظة',search:'ابحث عن عملة...',buy:'شراء',sell:'بيع',sdg:'ج.س',nores:'لا توجد نتائج',nocur:'لا توجد عملات بعد',
+  foot:'الأسعار استرشادية وقد تختلف من مكان لآخر',all:'جميع الأسعار مقابل الجنيه السوداني (SDG)',credit:'الخدمة مقدمة من مؤسسة المثنى للإبداع الرقمي',rights:'جميع الحقوق محفوظة لسنة 2026™',
+  amount:'المبلغ بـ ',eq:'يعادل بالجنيه السوداني',close:'إغلاق',menu:'القائمة',lang:'اللغة',theme:'المظهر',th_default:'أساسي',th_red:'أحمر',th_light:'فاتح',th_dark:'ليلي',actions:'خيارات',share:'مشاركة الأسعار',chat:'مراسلة الإدارة',contact:'التواصل',whatsapp:'واتساب',email:'البريد الإلكتروني',
+  copied:'تم نسخ الأسعار',chat_title:'مراسلة الإدارة',chat_ph:'اكتب رسالتك...',chat_name:'اسمك (اختياري)',chat_hello:'👋 أهلاً بك! اكتب رسالتك وسيصلك رد الإدارة هنا مباشرة.',chat_err:'تعذّر الاتصال بالدردشة، حاول لاحقاً',chat_sendfail:'لم تُرسل الرسالة',
+  now:'الآن',m:n=>`قبل ${n} دقيقة`,h:n=>`قبل ${n} ساعة`,d:n=>`قبل ${n} يوم`,
+  conv:(c,b,s)=>`من ${c} إلى الجنيه يُحسب بسعر الشراء (${fmt(b)})، ومن الجنيه إلى ${c} بسعر البيع (${fmt(s)}).`,adm:'الإدارة',shareapp:'مشاركة التطبيق',appcopied:'تم نسخ رابط التطبيق',promo:'📲 تطبيق توثيق السودان يقدّم لك خدمات كثيرة ومفيدة، تصفّحها الآن على متجر جوجل بلاي ✨',svc1:'الخدمة مقدمة من تطبيق توثيق السودان',svc2:'متوفر في متجر قوقل بلاي',img_share:'مشاركة الصورة',img_save:'حفظ كصورة',img_pdf:'حفظ PDF',share_all:'مشاركة جميع العملات',img_close:'إغلاق',img_making:'جارٍ تجهيز الصورة...',saved:'تم الحفظ',shcard:'مشاركة'},
+ en:{title:'Sudanese Pound Rates – Parallel Market',upd:'Last update: ',direct:'Live rates',offline:'📡 No connection — showing last saved rates',search:'Search currency...',buy:'Buy',sell:'Sell',sdg:'SDG',nores:'No results',nocur:'No currencies yet',
+  foot:'Rates are indicative and may vary by location',all:'All rates are against the Sudanese Pound (SDG)',credit:'Service provided by Al-Muthanna Foundation for Digital Creativity',rights:'All rights reserved 2026™',
+  amount:'Amount in ',eq:'Equals in Sudanese Pound',close:'Close',menu:'Menu',lang:'Language',theme:'Theme',th_default:'Default',th_red:'Red',th_light:'Light',th_dark:'Dark',actions:'Options',share:'Share rates',chat:'Message admin',contact:'Contact',whatsapp:'WhatsApp',email:'Email',
+  copied:'Rates copied',chat_title:'Message admin',chat_ph:'Type your message...',chat_name:'Your name (optional)',chat_hello:'👋 Welcome! Write your message and the admin reply will appear here.',chat_err:'Could not connect to chat, try again later',chat_sendfail:'Message not sent',
+  now:'now',m:n=>`${n} min ago`,h:n=>`${n} h ago`,d:n=>`${n} d ago`,
+  conv:(c,b,s)=>`${c} to SDG uses the buy rate (${fmt(b)}); SDG to ${c} uses the sell rate (${fmt(s)}).`,adm:'Admin',shareapp:'Share the app',appcopied:'App link copied',promo:'📲 The Sudan Documentation app offers many useful services — explore them now on Google Play ✨',svc1:'Service provided by the Sudan Documentation app',svc2:'Available on Google Play',img_share:'Share image',img_save:'Save as image',img_pdf:'Save PDF',share_all:'Share all currencies',img_close:'Close',img_making:'Preparing image...',saved:'Saved',shcard:'Share'}};
+const t=k=>T[lang][k];
+const EN={USD:'US Dollar',SAR:'Saudi Riyal',AED:'UAE Dirham',EGP:'Egyptian Pound',EUR:'Euro',GBP:'British Pound',QAR:'Qatari Riyal',KWD:'Kuwaiti Dinar',OMR:'Omani Rial',BHD:'Bahraini Dinar',JOD:'Jordanian Dinar',TRY:'Turkish Lira',SSP:'South Sudanese Pound',ETB:'Ethiopian Birr',CNY:'Chinese Yuan',INR:'Indian Rupee',XAU:'Gold (gram)'};
+const cname=x=>lang==='en'?(x.nameEn||EN[x.code]||x.name):x.name;
+/* ملحوظة العملة: تظهر فقط إذا كانت غير فارغة (الإنجليزية تعود للعربية إذا لم تُكتب) */
+const cnote=x=>String((lang==='en'?(x.noteEn||x.note):x.note)||'').trim();
+
+function applyLang(){
+  document.documentElement.lang=lang;document.documentElement.dir=lang==='en'?'ltr':'rtl';
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  $('imsh').textContent=t('img_share');$('imsv').textContent=t('img_save');$('imsp').textContent=t('img_pdf');$('imcl').textContent=t('img_close');
+  document.querySelectorAll('[data-ip]').forEach(e=>e.placeholder=t(e.dataset.ip));
+  document.querySelectorAll('#sgl button').forEach(b=>b.classList.toggle('on',b.dataset.l===lang));
+  drawAll();drawChat()}
+$('sgl').onclick=e=>{const b=e.target.closest('button');if(!b)return;lang=b.dataset.l;LS.s('fx_lang',lang);applyLang()};
+
+/* ===== الثيم ===== */
+const TC={default:'#06231a',red:'#1c0606',light:'#eaf5ef',dark:'#06070b'};
+function applyTheme(n){if(!TC[n])n='default';themeName=n;document.documentElement.dataset.theme=n;$('tcm').content=TC[n];LS.s('fx_theme',n);
+  document.querySelectorAll('#sgt button').forEach(b=>b.classList.toggle('on',b.dataset.t===n))}
+$('sgt').onclick=e=>{const b=e.target.closest('button');if(b)applyTheme(b.dataset.t)};
+applyTheme(themeName);
+
+/* ===== القائمة الجانبية (لمس أو سحب) ===== */
+let dOpen=false;
+/* زر الرجوع في الهاتف: كل نافذة تُفتح تُسجَّل في سجل المتصفح، والرجوع يغلق آخر نافذة */
+const ovStack=[];
+function ovOpen(name,openFn,closeFn,replaceTop){
+  const top=ovStack[ovStack.length-1];
+  if(replaceTop&&top&&top.name!==name){ovStack.pop();top.closeFn();ovStack.push({name,closeFn});try{history.replaceState({ov:name},'')}catch(e){}}
+  else{ovStack.push({name,closeFn});try{history.pushState({ov:name},'')}catch(e){}}
+  openFn()}
+function ovClose(name){
+  const i=ovStack.findIndex(o=>o.name===name);if(i<0)return;
+  if(i===ovStack.length-1)history.back();
+  else{const o=ovStack.splice(i,1)[0];o.closeFn()}}
+addEventListener('popstate',()=>{const o=ovStack.pop();if(o)o.closeFn()});
+function setDrawer(on){dOpen=on;$('dr').classList.toggle('on',on);$('dro').classList.toggle('on',on)}
+function drawer(on){if(on){if(!dOpen)ovOpen('drawer',()=>setDrawer(true),()=>setDrawer(false))}else if(dOpen)ovClose('drawer')}
+$('bmn').onclick=()=>drawer(true);$('dcl').onclick=()=>drawer(false);$('dro').onclick=()=>drawer(false);
+let tx=0,ty=0,tr=false;
+addEventListener('touchstart',e=>{const p=e.touches[0],rtl=lang!=='en',edge=22;tx=p.clientX;ty=p.clientY;tr=dOpen||(rtl?p.clientX>innerWidth-edge:p.clientX<edge)},{passive:true});
+addEventListener('touchend',e=>{if(!tr||$('chat').classList.contains('on'))return;const p=e.changedTouches[0],dx=p.clientX-tx,dy=p.clientY-ty;
+  if(Math.abs(dx)<60||Math.abs(dx)<Math.abs(dy)*1.5)return;const rtl=lang!=='en',inward=rtl?dx<0:dx>0;
+  if(!dOpen&&inward)drawer(true);else if(dOpen&&!inward)drawer(false)},{passive:true});
+$('mwa').href='https://wa.me/'+WA;
+
+/* ===== الكاش ===== */
+function saveCache(){LS.s(CK,JSON.stringify({s:S,c:C,t:Date.now()}))}
+function loadCache(){try{const o=JSON.parse(LS.g(CK)||'null');if(o){S=o.s||{};C=o.c||[];return true}}catch(e){}return false}
+
+/* ===== أدوات ===== */
+function ago(ts){if(!ts)return'';const m=Math.floor((Date.now()-ts)/60000);return m<1?t('now'):m<60?t('m')(m):m<1440?t('h')(Math.floor(m/60)):t('d')(Math.floor(m/1440))}
+const main=x=>+x.sell>0?+x.sell:(+x.buy>0?+x.buy:0);
+function chg(x){const p=+x.prev||0,s=main(x);if(!p||p===s)return{c:'eq',t:'— 0%',d:0};const d=(s-p)/p*100;return{c:d>0?'up':'dn',t:(d>0?'▲ ':'▼ ')+Math.abs(d).toFixed(2)+'%',d}}
+function spark(h,cls){h=(h||[]).slice(-14);if(h.length<2)return'<svg viewBox="0 0 100 30" preserveAspectRatio="none"><line x1="0" y1="15" x2="100" y2="15" stroke="var(--mut)" stroke-width="1.5" stroke-dasharray="4 4"></line></svg>';
+const mn=Math.min(...h),mx=Math.max(...h),r=mx-mn||1,p=h.map((v,i)=>(i/(h.length-1)*100).toFixed(1)+','+(26-((v-mn)/r)*22).toFixed(1)).join(' ');
+const col=cls==='dn'?'var(--r)':cls==='up'?'var(--g)':'var(--gold)';
+return`<svg viewBox="0 0 100 30" preserveAspectRatio="none"><polyline points="${p}" fill="none" stroke="${col}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"></polyline></svg>`}
+function vis(){return C.filter(x=>x.visible!==false).sort((a,b)=>(a.order||0)-(b.order||0))}
+let tt;function toast(s,ms){const e=$('toast');e.textContent=s;e.classList.add('on');clearTimeout(tt);tt=setTimeout(()=>e.classList.remove('on'),ms||2400)}
+
+/* ===== الرسم ===== */
+function applyFx(){const r=document.documentElement,sp={slow:1.8,normal:1,fast:.55}[S.fxs||'normal']||1;r.dataset.fx=S.fx||'glass';r.dataset.led=S.led||'rainbow';r.dataset.bg=S.bg||'cycle';r.style.setProperty('--sp',sp)}
+function drawHead(){
+  applyFx();$('ttl').textContent=t('title');document.title=t('title');
+  $('ft').innerHTML=esc(lang==='ar'&&S.foot?S.foot:t('foot'))+'<a class="svc" href="'+PLAY+'" target="_blank" rel="noopener">'+t('credit')+'</a><div class="rts">'+t('rights')+'</div>';
+  drawTime()}
+function drawTime(){$('lt').textContent=S.lastUpdate?t('upd')+ago(S.lastUpdate):t('direct')}
+setInterval(drawTime,30000);
+function drawBanner(){
+  const b=$('ban'),dis=LS.g('fx_dis')||'';
+  if(S.msgOn&&S.msg&&String(S.msgTs)!==String(dis)){
+    b.className='ban glass on '+(S.msgType||'info');
+    $('bic').textContent=S.msgType==='warn'?'⚠️':S.msgType==='good'?'✅':'📢';
+    $('btx').textContent=S.msg;$('btm').textContent=S.msgTs?ago(S.msgTs):''}
+  else b.className='ban glass'}
+$('bx').onclick=()=>{LS.s('fx_dis',String(S.msgTs||''));$('ban').className='ban glass'};
+function drawTicker(){const L=vis();if(!L.length){$('tkw').style.display='none';return}
+  const h=L.map(x=>{const c=chg(x);return`<div class="ti"><span>${esc(x.flag||'💵')}</span><span>${esc(x.code)}</span><b>${fmt(main(x))}</b><em class="${c.c}" style="font-style:normal;font-size:12px">${c.t}</em></div>`}).join('');
+  $('tk').innerHTML=h+h;$('tkw').style.display='block'}
+function drawGrid(){
+  $('sall').style.display=vis().length?'flex':'none';
+  const k=q.trim().toLowerCase(),L=vis().filter(x=>!k||(String(x.name)+(x.nameEn||'')+(EN[x.code]||'')+x.code).toLowerCase().includes(k));
+  if(!L.length){$('gr').innerHTML=`<div class="empty" style="grid-column:1/-1">${C.length?t('nores'):t('nocur')}</div>`;return}
+  $('gr').innerHTML=L.map((x,i)=>{const c=chg(x),hb=+x.buy>0,hs=+x.sell>0,one=!(hb&&hs),nt=cnote(x);
+    const pb=hb?`<div class="pp buy"><span>${t('buy')}</span><b>${fmt(x.buy)}</b><small>${t('sdg')}</small></div>`:'';
+    const ps=(hs||!hb)?`<div class="pp sell"><span>${t('sell')}</span><b>${hs?fmt(x.sell):'—'}</b><small>${t('sdg')}</small></div>`:'';
+    return`<div class="cc glass${flashSet.has(x.code)?' flash':''}" data-c="${esc(x.code)}" style="animation-delay:${Math.min(i,12)*.06}s;--d:${((i*1.7)%7).toFixed(1)}s">
+<div class="top"><span class="cf">${esc(x.flag||'💵')}</span><div class="nm"><b>${esc(cname(x))}</b><span>${esc(x.code)}</span>${nt?`<span class="nt2">${esc(nt)}</span>`:''}</div></div>
+<div class="bot${one?' one':''}">${pb}${ps}</div>
+<div class="sparkw"><button class="cs" data-s="${esc(x.code)}" aria-label="${t('shcard')}"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="18" cy="5" r="3"></circle><circle cx="6" cy="12" r="3"></circle><circle cx="18" cy="19" r="3"></circle><path d="M8.6 10.5l6.8-4M8.6 13.5l6.8 4"></path></svg></button><div class="spk">${spark(x.hist,c.c)}</div><span class="chg ${c.c}">${c.t}</span></div></div>`}).join('');
+  flashSet.clear()}
+function drawAll(){drawHead();drawBanner();drawTicker();drawGrid()}
+$('q').oninput=e=>{q=e.target.value;drawGrid()};
+$('gr').onclick=e=>{const sb=e.target.closest('.cs');if(sb){shareCard(sb.dataset.s);return}const c=e.target.closest('.cc');if(c)openSheet(c.dataset.c)};
+
+/* ===== نافذة المحوّل ===== */
+function openSheet(code){const x=C.find(y=>y.code===code);if(!x)return;cur=x;
+  const bp=+x.buy>0?+x.buy:+x.sell,sp=+x.sell>0?+x.sell:+x.buy;
+  $('sh').innerHTML=`<div class="gr"></div><h3><span class="fl">${esc(x.flag||'💵')}</span><span>${esc(cname(x))} <small style="color:var(--mut);font-size:12px">(${esc(x.code)})</small></span></h3>
+<label>${t('amount')}${esc(x.code)}</label><input id="ia" type="number" inputmode="decimal" placeholder="0" value="1">
+<div class="sw">⇅</div>
+<label>${t('eq')}</label><input id="ib" type="number" inputmode="decimal" placeholder="0">
+<div class="nt">${esc(t('conv')(x.code,bp,sp))}<br>${x.ts?t('upd')+ago(x.ts):''}</div>
+<button class="cl" id="cx">${t('close')}</button>`;
+  const a=$('ia'),b=$('ib');
+  const f=()=>{b.value=a.value?+(+a.value*bp).toFixed(2):''};
+  a.oninput=f;b.oninput=()=>{a.value=b.value&&sp?+(+b.value/sp).toFixed(4):''};f();
+  $('cx').onclick=closeSheet;ovOpen('sheet',()=>$('ov').classList.add('on'),()=>$('ov').classList.remove('on'))}
+function closeSheet(){ovClose('sheet')}
+$('ov').onclick=e=>{if(e.target.id==='ov')closeSheet()};
+
+/* ===== مشاركة ===== */
+const PLAY='https://play.google.com/store/apps/details?id=akowd.net.sudan_doc';
+const appText=()=>t('promo')+'\n'+PLAY;
+$('mapp').onclick=async()=>{drawer(false);const s=appText();
+  try{if(navigator.share){await navigator.share({text:s});return}}catch(e){if(e.name==='AbortError')return}
+  try{await navigator.clipboard.writeText(s);toast(t('appcopied'))}catch(e){prompt('',s)}};
+
+/* ===== صور وPDF (بطاقة واحدة أو كل العملات) ===== */
+function rr(c,x,y,w,h,r){c.beginPath();c.moveTo(x+r,y);c.arcTo(x+w,y,x+w,y+h,r);c.arcTo(x+w,y+h,x,y+h,r);c.arcTo(x,y+h,x,y,r);c.arcTo(x,y,x+w,y,r);c.closePath()}
+function rgba(h,a){const m=/^#?([0-9a-f]{6})$/i.exec((h||'').trim());if(!m)return`rgba(255,255,255,${a})`;const n=parseInt(m[1],16);return`rgba(${n>>16},${n>>8&255},${n&255},${a})`}
+function blob(c,x,y,r,col,a){const g=c.createRadialGradient(x,y,0,x,y,r);g.addColorStop(0,rgba(col,a));g.addColorStop(1,rgba(col,0));c.fillStyle=g;c.fillRect(x-r,y-r,2*r,2*r)}
+function env(W,H){
+  const cv=document.createElement('canvas');cv.width=W;cv.height=H;const c=cv.getContext('2d');
+  const cs=getComputedStyle(document.documentElement),v=n=>cs.getPropertyValue(n).trim(),light=document.documentElement.dataset.theme==='light',rtl=lang!=='en';
+  const E={cv,c,W,H,light,rtl,bg1:v('--bg1'),bg2:v('--bg2'),a1:v('--acc1'),a2:v('--acc2'),TX:v('--tx'),MUT:v('--mut'),GOLD:light?'#a8780a':'#f0c24b',UP:v('--g'),DN:v('--r'),
+    F:'Tahoma,"Segoe UI",Arial,sans-serif',EM:'"Apple Color Emoji","Segoe UI Emoji","Noto Color Emoji",sans-serif'};
+  c.direction=rtl?'rtl':'ltr';c.textBaseline='alphabetic';
+  E.txt=(s,px,y,col,wt,maxW,cx,al)=>{let p=px;c.textAlign=al||'center';c.font=`${wt||'bold'} ${p}px ${E.F}`;while(maxW&&c.measureText(s).width>maxW&&p>14){p-=2;c.font=`${wt||'bold'} ${p}px ${E.F}`}c.fillStyle=col;c.fillText(s,cx==null?W/2:cx,y)};
+  E.footer=y=>{c.strokeStyle=light?'rgba(0,0,0,.12)':'rgba(255,255,255,.2)';c.lineWidth=2;c.beginPath();c.moveTo(150,y);c.lineTo(W-150,y);c.stroke();
+    E.txt(t('svc1'),40,y+63,E.GOLD,'bold',860);E.txt('▶ '+t('svc2'),32,y+117,E.TX,'normal',860)};
+  const g=c.createLinearGradient(0,0,W*.6,H);g.addColorStop(0,E.bg1);g.addColorStop(1,E.bg2);c.fillStyle=g;c.fillRect(0,0,W,H);
+  blob(c,W-180,150,460,E.a2,.6);blob(c,120,H-120,420,E.GOLD,.3);blob(c,W/2,H*.5,340,E.a1,.45);
+  rr(c,56,56,W-112,H-112,54);c.fillStyle=light?'rgba(255,255,255,.55)':'rgba(255,255,255,.08)';c.fill();c.lineWidth=2.5;c.strokeStyle=light?'rgba(255,255,255,.95)':'rgba(255,255,255,.22)';c.stroke();
+  rr(c,56,56,W-112,300,54);const hg=c.createLinearGradient(0,56,0,356);hg.addColorStop(0,'rgba(255,255,255,.14)');hg.addColorStop(1,'rgba(255,255,255,0)');c.fillStyle=hg;c.fill();
+  return E}
+const tfull=ts=>new Date(ts).toLocaleString(lang==='en'?'en-GB':'ar-EG',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'});
+
+/* صورة بطاقة واحدة */
+function cardImage(x){
+  const W=1080,H=1350,E=env(W,H),{c,txt,TX,MUT,GOLD,light,rtl}=E;
+  txt(t('title'),46,150,TX,'bold',860);txt(t('all'),30,204,GOLD,'normal',860);
+  c.font=`150px ${E.EM}`;c.textAlign='center';c.fillStyle=TX;c.fillText(x.flag||'💵',W/2,420);
+  txt(cname(x),74,526,TX,'bold',880);txt(x.code,38,582,MUT,'normal');
+  const nt=cnote(x);if(nt)txt(nt,28,628,GOLD,'normal',860);
+  const hb=+x.buy>0,hs=+x.sell>0,boxes=[];
+  if(hb)boxes.push({l:t('buy'),v:x.buy,col:TX});
+  if(hs||!hb)boxes.push({l:t('sell'),v:hs?x.sell:0,col:GOLD});
+  const bw=boxes.length===1?680:440,gap=40,tw=boxes.length*bw+(boxes.length-1)*gap;let bx=(W-tw)/2;const by=650,bh=290;
+  (rtl?boxes.slice().reverse():boxes).forEach(b=>{
+    rr(c,bx,by,bw,bh,38);c.fillStyle=light?'rgba(255,255,255,.75)':'rgba(255,255,255,.12)';c.fill();c.lineWidth=2;c.strokeStyle=light?'#fff':'rgba(255,255,255,.25)';c.stroke();
+    const cx=bx+bw/2;txt(b.l,36,by+68,MUT,'normal',null,cx);
+    c.direction='ltr';txt(b.v>0?fmt(b.v):'—',boxes.length===1?132:104,by+188,b.col,'bold',bw-50,cx);c.direction=rtl?'rtl':'ltr';
+    txt(t('sdg'),30,by+250,MUT,'normal',null,cx);bx+=bw+gap});
+  const ch=chg(x);
+  if(ch.d!==0){const col=ch.c==='up'?E.UP:E.DN;c.font=`bold 38px ${E.F}`;const w=Math.max(220,c.measureText(ch.t).width+80);
+    rr(c,(W-w)/2,972,w,76,38);c.fillStyle=rgba(col.startsWith('#')?col:'#2ee59d',.2);c.fill();c.direction='ltr';txt(ch.t,38,1024,col,'bold');c.direction=rtl?'rtl':'ltr'}
+  txt(t('upd')+tfull(x.ts||S.lastUpdate||Date.now()),30,1092,MUT,'normal',860);
+  E.footer(1135);
+  return E.cv}
+
+/* صورة كل العملات */
+function allImage(L){
+  const W=1080,rowH=128,gap=14,top=430,H=top+L.length*(rowH+gap)+250,E=env(W,H),{c,txt,TX,MUT,GOLD,light,rtl}=E;
+  const m=x=>rtl?x:W-x,al=rtl?'right':'left';
+  txt(t('title'),46,150,TX,'bold',860);txt(t('all'),30,204,GOLD,'normal',860);
+  txt(t('upd')+tfull(S.lastUpdate||Date.now()),28,262,MUT,'normal',860);
+  txt(t('buy'),32,392,MUT,'normal',null,m(470));txt(t('sell'),32,392,MUT,'normal',null,m(240));
+  L.forEach((x,i)=>{const y=top+i*(rowH+gap);
+    rr(c,90,y,W-180,rowH,34);c.fillStyle=light?'rgba(255,255,255,.7)':'rgba(255,255,255,.10)';c.fill();c.lineWidth=2;c.strokeStyle=light?'#fff':'rgba(255,255,255,.2)';c.stroke();
+    c.font=`64px ${E.EM}`;c.textAlign='center';c.fillStyle=TX;c.fillText(x.flag||'💵',m(930),y+84);
+    txt(cname(x),38,y+62,TX,'bold',290,m(860),al);txt(x.code,26,y+102,MUT,'normal',null,m(860),al);
+    const hb=+x.buy>0,hs=+x.sell>0;c.direction='ltr';
+    txt(hb?fmt(x.buy):'—',46,y+82,hb?TX:MUT,'bold',170,m(470));txt(hs?fmt(x.sell):'—',46,y+82,hs?GOLD:MUT,'bold',170,m(240));
+    const ch=chg(x);if(ch.d!==0)txt(ch.t,24,y+114,ch.c==='up'?E.UP:E.DN,'bold',170,m(240));
+    c.direction=rtl?'rtl':'ltr'});
+  E.footer(top+L.length*(rowH+gap)+20);
+  return E.cv}
+
+/* PDF بسيط بدون مكتبات: صفحة واحدة تحتوي الصورة */
+function makePDF(jpg,w,h){
+  const pw=595,ph=Math.round(595*h/w),enc=s=>new TextEncoder().encode(s),parts=[],offs=[];let len=0;
+  const push=u=>{parts.push(u);len+=u.length};
+  const obj=(n,body)=>{offs[n]=len;push(enc(n+' 0 obj\n'));push(enc(body));push(enc('\nendobj\n'))};
+  push(enc('%PDF-1.4\n'));
+  obj(1,'<< /Type /Catalog /Pages 2 0 R >>');
+  obj(2,'<< /Type /Pages /Kids [3 0 R] /Count 1 >>');
+  obj(3,`<< /Type /Page /Parent 2 0 R /MediaBox [0 0 ${pw} ${ph}] /Resources << /XObject << /Im0 4 0 R >> >> /Contents 5 0 R >>`);
+  offs[4]=len;push(enc(`4 0 obj\n<< /Type /XObject /Subtype /Image /Width ${w} /Height ${h} /ColorSpace /DeviceRGB /BitsPerComponent 8 /Filter /DCTDecode /Length ${jpg.length} >>\nstream\n`));push(jpg);push(enc('\nendstream\nendobj\n'));
+  const cont=`q ${pw} 0 0 ${ph} 0 0 cm /Im0 Do Q`;
+  obj(5,`<< /Length ${cont.length} >>\nstream\n${cont}\nendstream`);
+  const xr=len;let x='xref\n0 6\n0000000000 65535 f \n';for(let i=1;i<=5;i++)x+=String(offs[i]).padStart(10,'0')+' 00000 n \n';
+  push(enc(x+`trailer\n<< /Size 6 /Root 1 0 R >>\nstartxref\n${xr}\n%%EOF`));
+  return new Blob(parts,{type:'application/pdf'})}
+
+let imgCv=null,imgName='',imgBlob=null;
+const toBlob=(cv,type,q)=>new Promise(r=>cv.toBlob(r,type,q));
+function dl(blob,name){const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
+async function showImage(cv,name){
+  imgCv=cv;imgName=name;imgBlob=await toBlob(cv,'image/png');
+  const im=$('imgp');if(im.src&&im.src.startsWith('blob:'))URL.revokeObjectURL(im.src);im.src=URL.createObjectURL(imgBlob);
+  if(!$('imo').classList.contains('on'))ovOpen('img',()=>$('imo').classList.add('on'),()=>$('imo').classList.remove('on'))}
+async function shareCard(code){const x=C.find(y=>y.code===code);if(!x)return;toast(t('img_making'),1500);try{await showImage(cardImage(x),'rate-'+code)}catch(e){console.warn(e)}}
+async function shareAll(){const L=vis();if(!L.length)return;toast(t('img_making'),1500);try{await showImage(allImage(L),'sudan-rates')}catch(e){console.warn(e)}}
+$('sall').onclick=shareAll;
+function saveImg(){if(!imgBlob)return;dl(imgBlob,imgName+'.png');toast(t('saved'))}
+async function savePdf(){if(!imgCv)return;toast(t('img_making'),1500);
+  try{const jb=await toBlob(imgCv,'image/jpeg',.92),jpg=new Uint8Array(await jb.arrayBuffer());dl(makePDF(jpg,imgCv.width,imgCv.height),imgName+'.pdf');toast(t('saved'))}catch(e){console.warn(e)}}
+$('imsv').onclick=saveImg;$('imsp').onclick=savePdf;$('imcl').onclick=()=>ovClose('img');
+$('imo').onclick=e=>{if(e.target.id==='imo')ovClose('img')};
+$('imsh').onclick=async()=>{if(!imgBlob)return;const f=new File([imgBlob],imgName+'.png',{type:'image/png'});
+  try{if(navigator.canShare&&navigator.canShare({files:[f]})){await navigator.share({files:[f],text:appText()});return}}catch(e){if(e.name==='AbortError')return}
+  saveImg()};
+
+/* ===== حالة الاتصال ===== */
+function net(){const on=navigator.onLine;$('off').style.display=on?'none':'block';$('lv').classList.toggle('off',!on)}
+addEventListener('online',net);addEventListener('offline',net);net();
+
+/* ===== الدردشة مع الإدارة ===== */
+function cid(){let c=LS.g('fx_cid');if(!c){c=(window.crypto&&crypto.randomUUID)?crypto.randomUUID():Date.now().toString(36)+Math.random().toString(36).slice(2,12);LS.s('fx_cid',c)}return c}
+const chRef=()=>DB.collection('fx_chats').doc(cid());
+/* ===== سجل الزوار: مرة واحدة عند كل فتح للتطبيق (معرّف مجهول بلا بيانات شخصية) ===== */
+function devName(){const u=navigator.userAgent||'';return /Android/i.test(u)?'Android':/iPhone|iPad|iPod/i.test(u)?'iOS':/Windows/i.test(u)?'Windows':/Mac/i.test(u)?'Mac':/Linux/i.test(u)?'Linux':'Other'}
+function logVisit(){
+  try{if(sessionStorage.getItem('fx_vs'))return;sessionStorage.setItem('fx_vs','1')}catch(e){}
+  const o={last:Date.now(),visits:firebase.firestore.FieldValue.increment(1),lang,dev:devName()};
+  if(!LS.g('fx_fv')){o.first=Date.now();LS.s('fx_fv','1')}
+  DB.collection('fx_visitors').doc(cid()).set(o,{merge:true}).catch(()=>{})}
+function badge(){const n=unreadUser||0;$('bdot').classList.toggle('on',n>0);const b=$('cnb');b.textContent=n;b.classList.toggle('on',n>0)}
+let chatMsgs=[];
+function drawChat(){
+  const el=$('cmsgs');if(!el)return;
+  if(!chatMsgs.length){el.innerHTML=`<div class="cmt">${t('chat_hello')}</div>`;return}
+  const near=el.scrollHeight-el.scrollTop-el.clientHeight<120;
+  el.innerHTML=chatMsgs.map(m=>`<div class="bb ${m.from==='admin'?'ad':'me'}">${esc(m.text)}<small>${m.from==='admin'?t('adm')+' · ':''}${new Date(m.ts||Date.now()).toLocaleTimeString(lang==='en'?'en-US':'ar-EG',{hour:'2-digit',minute:'2-digit'})}</small></div>`).join('');
+  if(near||el.dataset.f!=='1'){el.scrollTop=el.scrollHeight;el.dataset.f='1'}}
+function openChat(){
+  if(!DB){drawer(false);toast(t('chat_err'),3500);return}
+  $('cname').value=LS.g('fx_name')||'';$('cmsgs').dataset.f='';
+  ovOpen('chat',()=>$('chat').classList.add('on'),hideChat,true);
+  if(chatUnsub)chatUnsub();
+  chatUnsub=chRef().collection('messages').orderBy('ts').onSnapshot(s=>{
+    chatMsgs=s.docs.map(d=>d.data());drawChat();
+    if(unreadUser>0&&chatMsgs.some(m=>m.from==='admin'))chRef().set({unreadUser:0},{merge:true}).catch(()=>{})},
+    e=>{console.warn('chat',e);toast(t('chat_err'),3500)});
+  setTimeout(()=>$('cin').focus(),300)}
+function hideChat(){$('chat').classList.remove('on');if(chatUnsub){chatUnsub();chatUnsub=null}}
+function closeChat(){ovClose('chat')}
+$('mch').onclick=openChat;$('chx').onclick=closeChat;
+async function sendMsg(){
+  const inp=$('cin'),txt=inp.value.trim();if(!txt||!DB)return;
+  const name=$('cname').value.trim();LS.s('fx_name',name);inp.value='';
+  const ref=chRef(),now=Date.now();
+  try{const b=DB.batch();
+    b.set(ref,{name,lastMsg:txt.slice(0,120),lastTs:now,unreadAdmin:firebase.firestore.FieldValue.increment(1),lang},{merge:true});
+    b.set(ref.collection('messages').doc(),{from:'user',text:txt,ts:now});
+    await b.commit()}
+  catch(e){console.warn(e);inp.value=txt;toast(t('chat_sendfail'),3000)}}
+$('csend').onclick=sendMsg;
+$('cin').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey){e.preventDefault();sendMsg()}};
+
+/* الشريط العلوي ثابت: نحجز له مساحة في أعلى الصفحة بقدر ارتفاعه */
+const hw=document.querySelector('.hw');
+function fixHw(){document.body.style.paddingTop=hw.offsetHeight+'px'}
+if(window.ResizeObserver)new ResizeObserver(fixHw).observe(hw);
+addEventListener('load',fixHw);addEventListener('resize',fixHw);fixHw();
+
+/* ===== التشغيل ===== */
+if(loadCache())drawAll();
+applyLang();
+if(typeof firebase!=='undefined'){
+  try{
+    firebase.initializeApp(firebaseConfig);const db=DB=firebase.firestore();
+    db.enablePersistence({synchronizeTabs:true}).catch(()=>{});
+    db.doc('fx_settings/main').onSnapshot(s=>{S=s.exists?s.data():{};saveCache();drawHead();drawBanner()},e=>console.warn('settings',e));
+    db.collection('fx_currencies').onSnapshot(s=>{
+      const old=new Map(C.map(x=>[x.code,main(x)]));
+      C=s.docs.map(d=>Object.assign({},d.data(),{code:d.id}));
+      if(!first)C.forEach(x=>{if(old.has(x.code)&&old.get(x.code)!==main(x))flashSet.add(x.code)});
+      first=false;saveCache();drawTicker();drawGrid();drawTime()},e=>{console.warn('fx',e);drawGrid()});
+    chRef().onSnapshot(s=>{unreadUser=s.exists?(+s.data().unreadUser||0):0;badge()},()=>{});
+    logVisit();
+  }catch(e){console.warn(e)}
+}
+if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))navigator.serviceWorker.register('sw.js').catch(()=>{});
+</script></body></html>
