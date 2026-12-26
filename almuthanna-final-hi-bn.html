@@ -1,0 +1,349 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl"><head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<title>لوحة الإدارة – أسعار العملات</title>
+<style>
+:root{--bg1:#04130d;--bg2:#0b3d2a;--gold:#f0c24b;--g:#2ee59d;--r:#ff6b6b;--tx:#eef7f2;--mut:#9db8aa;--glass:rgba(255,255,255,.08);--glass2:rgba(255,255,255,.13);--bd:rgba(255,255,255,.16);--sh:0 10px 34px rgba(0,0,0,.38)}
+*{box-sizing:border-box;margin:0;font-family:Tahoma,"Segoe UI",Arial,sans-serif;-webkit-tap-highlight-color:transparent}
+body{min-height:100vh;color:var(--tx);background:linear-gradient(160deg,var(--bg1),var(--bg2)) fixed;padding-bottom:60px}
+.bgb{position:fixed;border-radius:50%;filter:blur(80px);z-index:-1;animation:fl 14s ease-in-out infinite alternate;pointer-events:none}
+.b1{width:320px;height:320px;background:#16a05a;top:-90px;right:-90px;opacity:.4}
+.b2{width:280px;height:280px;background:#f0c24b;bottom:-100px;left:-80px;opacity:.22;animation-delay:-5s}
+@keyframes fl{to{transform:translate(40px,50px) scale(1.15)}}
+.glass{background:var(--glass);backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px);border:1px solid var(--bd);box-shadow:var(--sh);border-radius:20px}
+.wrap{max-width:900px;margin:auto;padding:12px}
+.hd{display:flex;align-items:center;gap:10px;padding:14px;margin-bottom:12px;position:sticky;top:8px;z-index:10}
+.hd h1{font-size:18px;flex:1}
+.card{padding:16px;margin-bottom:14px;animation:in .5s both}
+@keyframes in{from{opacity:0;transform:translateY(18px)}}
+.card h2{font-size:16px;color:var(--gold);margin-bottom:12px}
+input,select,textarea{width:100%;padding:12px;border-radius:12px;border:1px solid var(--bd);background:var(--glass);color:var(--tx);font-size:15px;outline:none;margin-bottom:8px}
+select option{color:#000}
+input:focus,textarea:focus,select:focus{border-color:var(--gold)}
+textarea{min-height:90px;resize:vertical;line-height:1.7}
+label.l{display:block;font-size:12px;color:var(--mut);margin:2px 2px 4px}
+button{border:0;border-radius:12px;padding:11px 16px;font-size:14px;cursor:pointer;color:#fff;background:linear-gradient(135deg,#0b6b3a,#16a05a);transition:.15s;box-shadow:0 4px 12px #0b6b3a55}
+button:active{transform:scale(.96)}
+button.s{background:var(--glass2);color:var(--tx);box-shadow:none;border:1px solid var(--bd)}
+button.d{background:linear-gradient(135deg,#a8281f,#e04a3f);box-shadow:none}
+button.gd{background:linear-gradient(135deg,#a97c0a,#e8c65c);color:#222}
+button:disabled{opacity:.5}
+.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.g3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
+.row{display:flex;gap:8px;flex-wrap:wrap}.row>*{flex:1}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.chip{background:var(--glass2);border:1px solid var(--bd);box-shadow:none;color:var(--tx);padding:6px 11px;font-size:12.5px;border-radius:20px}
+.cr{display:flex;align-items:center;gap:10px;padding:10px;border-radius:16px;background:var(--glass);border:1px solid var(--bd);margin-bottom:8px;flex-wrap:wrap}
+.cr.hid{opacity:.55}
+.cr.dirty{border-color:var(--gold);box-shadow:0 0 0 2px #f0c24b33}
+.cr .fl{font-size:26px;width:44px;height:44px;display:flex;align-items:center;justify-content:center;background:var(--glass2);border-radius:12px;flex:none}
+.cr .in{flex:1;min-width:110px}.cr .in b{display:block;font-size:14.5px}.cr .in span{font-size:12px;color:var(--mut)}
+.cr .ed{display:flex;gap:6px}.cr .ed label{font-size:11px;color:var(--mut)}
+.cr .ed input{width:100px;margin:0;padding:9px;text-align:center;direction:ltr}
+.cr .ac{display:flex;gap:5px}.cr .ac button{padding:8px 11px;box-shadow:none}
+#lg{max-width:400px;margin:12vh auto 0;padding:26px;text-align:center}
+#lg h1{margin-bottom:6px;font-size:22px}#lg p{color:var(--mut);font-size:13px;margin-bottom:18px}
+#err{color:var(--r);font-size:13px;min-height:20px;margin-bottom:6px}
+#app{display:none}
+.tabs{display:flex;gap:6px;margin-bottom:12px;overflow:auto}
+.tabs button{flex:1;white-space:nowrap;background:var(--glass);box-shadow:none;border:1px solid var(--bd);color:var(--mut)}
+.tabs button.on{background:linear-gradient(135deg,#a97c0a,#e8c65c);color:#222;font-weight:700}
+.pn{display:none}.pn.on{display:block}
+.pv{padding:12px;border-radius:14px;border-right:5px solid var(--gold);background:var(--glass2);font-size:14px;line-height:1.8;white-space:pre-wrap;margin-bottom:10px;min-height:46px}
+.pv.warn{border-color:#ff9f43}.pv.good{border-color:var(--g)}
+.sw{display:flex;align-items:center;gap:8px;margin-bottom:10px;font-size:14px}.sw input{width:auto;margin:0}
+.st{display:flex;gap:10px;margin-bottom:12px}.st div{flex:1;text-align:center;padding:12px;border-radius:16px}.st b{display:block;font-size:22px;color:var(--gold)}.st span{font-size:12px;color:var(--mut)}
+#toast{position:fixed;bottom:26px;left:50%;transform:translateX(-50%) translateY(30px);background:#111d;backdrop-filter:blur(10px);color:#fff;padding:11px 20px;border-radius:22px;font-size:14px;opacity:0;transition:.3s;z-index:99;pointer-events:none;max-width:90vw;text-align:center}
+#toast.on{opacity:1;transform:translateX(-50%)}
+.sav{position:sticky;bottom:12px;z-index:9;display:none;padding:10px;margin-top:8px}.sav.on{display:flex;gap:8px;align-items:center}
+.sav span{flex:1;font-size:13px}
+.hint{font-size:11.5px;color:var(--mut);margin:0 2px 10px;line-height:1.7}
+/* بطاقة قابلة للطي */
+.fold-h{display:flex;align-items:center;justify-content:space-between;gap:8px;cursor:pointer;user-select:none;margin-bottom:0!important}
+.fold-h .arw{transition:transform .3s;font-size:14px;color:var(--mut)}
+.fold.open .fold-h{margin-bottom:12px!important}
+.fold.open .arw{transform:rotate(180deg)}
+.fold-b{display:none}
+.fold.open .fold-b{display:block;animation:in .35s both}
+/* الدردشة */
+.bdg{background:#ff4d4d;color:#fff;border-radius:20px;min-width:22px;padding:2px 8px;font-size:12px;text-align:center}
+#cht{display:none}
+.thh{display:flex;align-items:center;gap:8px;margin-bottom:10px}.thh b{flex:1;font-size:15px}
+#tmsgs{height:52vh;overflow:auto;display:flex;flex-direction:column;gap:8px;padding:10px;border-radius:16px;background:var(--glass);border:1px solid var(--bd);margin-bottom:10px}
+.bb{max-width:82%;padding:9px 13px;border-radius:16px;font-size:14px;line-height:1.7;white-space:pre-wrap;word-break:break-word}
+.bb small{display:block;font-size:10.5px;opacity:.7;margin-top:3px}
+.bb.u{align-self:flex-start;background:var(--glass2);border:1px solid var(--bd)}
+.bb.a{align-self:flex-end;background:linear-gradient(135deg,#a97c0a,#e8c65c);color:#222}
+.rep{display:flex;gap:8px}.rep input{margin:0;flex:1}
+/* الزوار */
+.vst{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px}
+.vst div{padding:14px;border-radius:16px;text-align:center}
+.vst b{display:block;font-size:26px;color:var(--gold)}
+.vst span{font-size:12px;color:var(--mut)}
+.vn{color:var(--gold)}
+.vrn{padding:8px 11px;box-shadow:none}
+</style></head><body>
+<div class="bgb b1"></div><div class="bgb b2"></div>
+
+<!-- تسجيل الدخول -->
+<div id="lg" class="glass">
+  <div style="font-size:46px;margin-bottom:6px">🔐</div>
+  <h1>لوحة إدارة الأسعار</h1><p>سجّل الدخول بحساب المسؤول</p>
+  <input id="em" type="email" placeholder="البريد الإلكتروني" autocomplete="username" dir="ltr">
+  <input id="pw" type="password" placeholder="كلمة المرور" autocomplete="current-password" dir="ltr">
+  <div id="err"></div>
+  <button id="bl" style="width:100%">دخول</button>
+</div>
+
+<!-- اللوحة -->
+<div id="app" class="wrap">
+  <div class="hd glass"><h1>⚙️ لوحة الإدارة</h1><button class="s" onclick="window.open('index.html','_blank')">👁 التطبيق</button><button class="d" id="bo">خروج</button></div>
+  <div class="st"><div class="glass"><b id="n1">0</b><span>عملة</span></div><div class="glass"><b id="n2">0</b><span>ظاهرة</span></div><div class="glass"><b id="n3">—</b><span>آخر تحديث</span></div></div>
+  <div class="tabs"><button class="on" data-t="p1">💱 الأسعار</button><button data-t="p4">💬 الدردشة<span id="tbc" style="color:#ff4d4d;font-weight:700"></span></button><button data-t="p5">👥 الزوار</button><button data-t="p2">📢 الرسالة</button><button data-t="p3">🛠 الإعدادات</button></div>
+
+  <div class="pn on" id="p1">
+    <div class="card glass fold" id="addCard"><h2 class="fold-h" onclick="$('addCard').classList.toggle('open')"><span id="ft">➕ إضافة / تعديل عملة</span><span class="arw">▼</span></h2><div class="fold-b">
+      <div class="chips" id="chips"></div>
+      <div class="g3"><div><label class="l">الرمز (مثال USD)</label><input id="fcode" dir="ltr" maxlength="10" placeholder="USD"></div>
+      <div><label class="l">الاسم بالعربي</label><input id="fname" placeholder="دولار أمريكي"></div>
+      <div><label class="l">العلم / الأيقونة</label><input id="fflag" placeholder="🇺🇸"></div></div>
+      <label class="l">الاسم بالإنجليزي (للنسخة الإنجليزية)</label><input id="fnameen" dir="ltr" placeholder="US Dollar">
+      <label class="l">📝 ملحوظة تظهر تحت اسم العملة (اتركها فارغة لإخفائها)</label><input id="fnote" maxlength="120" placeholder="مثال: السعر في السوق الموازي بالخرطوم">
+      <label class="l">الملحوظة بالإنجليزي (اختياري — وإن تُركت فارغة تظهر العربية)</label><input id="fnoteen" dir="ltr" maxlength="120" placeholder="Example: Parallel market rate in Khartoum">
+      <div class="g2"><div><label class="l">سعر الشراء (ج.س)</label><input id="fbuy" type="number" inputmode="decimal" dir="ltr" placeholder="—"></div>
+      <div><label class="l">سعر البيع (ج.س)</label><input id="fsell" type="number" inputmode="decimal" dir="ltr" placeholder="—"></div></div>
+      <p class="hint">💡 اترك الشراء أو البيع فارغاً إذا لم يتوفر، فيُخفى في التطبيق ويتمدد السعر الآخر في منتصف البطاقة. يلزم سعر واحد على الأقل.</p>
+      <label class="sw"><input type="checkbox" id="fvis" checked> تظهر في التطبيق</label>
+      <div class="row"><button id="bsave">💾 حفظ العملة</button><button class="s" id="bclr">تفريغ</button></div>
+    </div></div>
+    <div class="card glass"><h2>📋 العملات (عدّل السعر مباشرة ثم احفظ — الفارغ = مخفي)</h2><div id="list"></div></div>
+    <div class="sav glass" id="sav"><span id="savn"></span><button class="gd" id="bsall">💾 حفظ كل التغييرات</button></div>
+  </div>
+
+  <div class="pn" id="p4">
+    <div class="card glass" id="chl-card"><h2>💬 رسائل المستخدمين</h2><div id="chl"></div></div>
+    <div class="card glass" id="cht"><div class="thh"><button class="s" id="thb">→ رجوع</button><b id="thn"></b><button class="d" id="thd">🗑</button></div>
+      <div id="tmsgs"></div>
+      <div class="rep"><input id="rin" placeholder="اكتب ردك..." maxlength="1000" autocomplete="off"><button id="rsend">إرسال</button></div>
+    </div>
+  </div>
+
+  <div class="pn" id="p5">
+    <div class="vst">
+      <div class="glass"><b id="vs1">0</b><span>إجمالي الزوار (أجهزة)</span></div>
+      <div class="glass"><b id="vs2">0</b><span>زاروا اليوم</span></div>
+      <div class="glass"><b id="vs3">0</b><span>زاروا آخر 7 أيام</span></div>
+      <div class="glass"><b id="vs4">0</b><span>إجمالي مرات الفتح</span></div>
+    </div>
+    <div class="card glass"><h2>👥 سجل الزوار</h2>
+      <input id="vq" placeholder="🔍 بحث بالاسم أو رقم الزائر" autocomplete="off">
+      <div class="g2"><div><label class="l">عرض</label><select id="vflt"><option value="all">كل الزوار</option><option value="today">زاروا اليوم</option><option value="7">آخر 7 أيام</option><option value="new">زوار جدد اليوم</option><option value="named">لهم أسماء</option></select></div>
+      <div><label class="l">ترتيب</label><select id="vsort"><option value="last">الأحدث زيارة</option><option value="most">الأكثر فتحاً للتطبيق</option><option value="old">الأقدم تسجيلاً</option></select></div></div>
+      <div class="chips" id="vdev"></div>
+      <div id="vlist"></div>
+      <p class="hint">كل جهاز يُحسب زائراً واحداً، وتُسجَّل مرة فتح جديدة كلما فُتح التطبيق من جديد. يُعرض آخر 1000 جهاز، ويظهر أول 300 في القائمة. اضغط ✎ بجانب أي زائر لتغيير اسمه (اترك الاسم فارغاً لحذفه).</p>
+    </div>
+  </div>
+
+  <div class="pn" id="p2">
+    <div class="card glass"><h2>📢 رسالة الإدارة (تظهر لكل المستخدمين)</h2>
+      <label class="l">نص الرسالة</label><textarea id="fmsg" placeholder="اكتب رسالتك هنا..."></textarea>
+      <label class="l">نوع الرسالة</label>
+      <select id="ftype"><option value="info">📢 إعلان</option><option value="warn">⚠️ تنبيه</option><option value="good">✅ خبر سار</option></select>
+      <label class="l">معاينة</label><div class="pv" id="pv">—</div>
+      <div class="row"><button id="bpub">📤 نشر الرسالة</button><button class="d" id="bhide">🙈 إخفاء الرسالة</button></div>
+      <p style="font-size:12px;color:var(--mut);margin-top:10px" id="mst"></p>
+    </div>
+  </div>
+
+  <div class="pn" id="p3">
+    <div class="card glass"><h2>✨ تأثيرات البطاقات والخلفية</h2>
+      <label class="l">تأثير البطاقات</label>
+      <select id="sfx"><option value="glass">🪟 زجاج متحرك (لمعة وضوء)</option><option value="led">🌈 LED — إطار مضيء يدور</option><option value="neon">💡 نيون — توهّج نابض</option><option value="aurora">🌌 شفق — تدرج لوني متدفق</option><option value="shine">✨ لمعة فقط</option><option value="none">🚫 بدون تأثير</option></select>
+      <label class="l">لون LED / النيون</label>
+      <select id="sled"><option value="rainbow">🌈 ألوان متعددة (قوس قزح)</option><option value="accent">🎨 لون الثيم الحالي</option><option value="green">🟢 أخضر</option><option value="red">🔴 أحمر</option><option value="gold">🟡 ذهبي</option><option value="blue">🔵 أزرق</option></select>
+      <label class="l">سرعة حركة التأثير</label>
+      <select id="sfxs"><option value="slow">🐢 بطيئة</option><option value="normal">⚖️ متوسطة</option><option value="fast">⚡ سريعة</option></select>
+      <label class="l">تأثير الخلفية (الظلال الملونة)</label>
+      <select id="sbg"><option value="cycle">🔄 تتحرك وتتدرج أخضر ⇄ أحمر (30 ثانية)</option><option value="move">↔️ تتحرك بلون الثيم فقط</option><option value="still">⏸ ثابتة بدون حركة</option><option value="off">🚫 بدون ظلال</option></select>
+      <p class="hint">يُطبَّق على كل المستخدمين مباشرة بعد الحفظ.</p>
+      <button id="bfx">💾 حفظ التأثيرات</button>
+    </div>
+    <div class="card glass"><h2>🛠 إعدادات التطبيق</h2>
+      <label class="l">نص أسفل الصفحة (للنسخة العربية)</label><input id="sfoot" placeholder="الأسعار استرشادية وقد تختلف من مكان لآخر">
+      <p class="hint">عنوان التطبيق ورقم الواتساب والبريد صارت ثابتة داخل التطبيق.</p>
+      <button id="bset">💾 حفظ الإعدادات</button>
+    </div>
+  </div>
+</div>
+<div id="toast"></div>
+
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-app-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-auth-compat.js"></script>
+<script src="https://www.gstatic.com/firebasejs/9.23.0/firebase-firestore-compat.js"></script>
+<script>
+const $=id=>document.getElementById(id);
+const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&','<':'<','>':'>','"':'"',"'":'''}[c]));
+const fmt=n=>(+n||0).toLocaleString('en-US',{maximumFractionDigits:2});
+const firebaseConfig={apiKey:"AIzaSyBnCZ7tyP5-j8Uh7WAdmhyzttz295bxwVY",authDomain:"my-audio-quran.firebaseapp.com",projectId:"my-audio-quran",storageBucket:"my-audio-quran.firebasestorage.app",messagingSenderId:"210886407041",appId:"1:210886407041:web:511e6903cd23bbaaf2ee80"};
+firebase.initializeApp(firebaseConfig);
+const auth=firebase.auth(),db=firebase.firestore();
+const CUR=()=>db.collection('fx_currencies'),SET=()=>db.doc('fx_settings/main'),CH=()=>db.collection('fx_chats');
+let C=[],S={},dirty={},unsubs=[],loaded={m:0,s:0},CHATS=[],openId=null,thUnsub=null,V=[];
+
+function toast(t,ms){const e=$('toast');e.textContent=t;e.classList.add('on');clearTimeout(window._t);window._t=setTimeout(()=>e.classList.remove('on'),ms||2200)}
+function fail(e){console.warn(e);toast(e&&e.code==='permission-denied'?'⛔ هذا الحساب لا يملك صلاحية (راجع قواعد Firestore)':'❌ '+(e.message||'حدث خطأ'),4000)}
+const touch=()=>SET().set({lastUpdate:Date.now()},{merge:true});
+const hasP=v=>(+v||0)>0;
+
+/* ===== الدخول ===== */
+$('bl').onclick=async()=>{
+  $('err').textContent='';$('bl').disabled=true;
+  try{await auth.signInWithEmailAndPassword($('em').value.trim(),$('pw').value)}
+  catch(e){const m={'auth/invalid-credential':'بيانات الدخول غير صحيحة','auth/wrong-password':'كلمة المرور غير صحيحة','auth/user-not-found':'الحساب غير موجود','auth/invalid-email':'البريد غير صالح','auth/too-many-requests':'محاولات كثيرة، حاول لاحقاً','auth/network-request-failed':'تحقق من الإنترنت'};$('err').textContent=m[e.code]||e.message}
+  $('bl').disabled=false};
+$('pw').onkeydown=e=>{if(e.key==='Enter')$('bl').click()};
+$('bo').onclick=()=>auth.signOut();
+auth.onAuthStateChanged(u=>{
+  unsubs.forEach(f=>f());unsubs=[];if(thUnsub){thUnsub();thUnsub=null}openId=null;
+  $('lg').style.display=u?'none':'block';$('app').style.display=u?'block':'none';
+  if(!u)return;
+  unsubs.push(CUR().onSnapshot(s=>{C=s.docs.map(d=>Object.assign({},d.data(),{code:d.id}));drawList()},fail));
+  unsubs.push(SET().onSnapshot(s=>{S=s.exists?s.data():{};fillSettings();drawStats()},fail));
+  unsubs.push(CH().orderBy('lastTs','desc').onSnapshot(s=>{CHATS=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));drawChats()},fail));
+  unsubs.push(db.collection('fx_visitors').orderBy('last','desc').limit(1000).onSnapshot(s=>{V=s.docs.map(d=>Object.assign({},d.data(),{id:d.id}));drawVisitors()},fail))});
+
+/* ===== التبويبات ===== */
+document.querySelectorAll('.tabs button').forEach(b=>b.onclick=()=>{
+  document.querySelectorAll('.tabs button').forEach(x=>x.classList.toggle('on',x===b));
+  document.querySelectorAll('.pn').forEach(p=>p.classList.toggle('on',p.id===b.dataset.t))});
+
+/* ===== عملات جاهزة ===== */
+const PRE=[['USD','دولار أمريكي','🇺🇸','US Dollar'],['SAR','ريال سعودي','🇸🇦','Saudi Riyal'],['AED','درهم إماراتي','🇦🇪','UAE Dirham'],['EGP','جنيه مصري','🇪🇬','Egyptian Pound'],['EUR','يورو','🇪🇺','Euro'],['GBP','جنيه إسترليني','🇬🇧','British Pound'],['QAR','ريال قطري','🇶🇦','Qatari Riyal'],['KWD','دينار كويتي','🇰🇼','Kuwaiti Dinar'],['OMR','ريال عماني','🇴🇲','Omani Rial'],['BHD','دينار بحريني','🇧🇭','Bahraini Dinar'],['JOD','دينار أردني','🇯🇴','Jordanian Dinar'],['TRY','ليرة تركية','🇹🇷','Turkish Lira'],['SSP','جنيه جنوب سوداني','🇸🇸','South Sudanese Pound'],['ETB','بر إثيوبي','🇪🇹','Ethiopian Birr'],['CNY','يوان صيني','🇨🇳','Chinese Yuan'],['INR','روبية هندية','🇮🇳','Indian Rupee'],['XAU','ذهب (جرام)','🥇','Gold (gram)']];
+$('chips').innerHTML=PRE.map((p,i)=>`<button class="chip" data-i="${i}">${p[2]} ${p[0]}</button>`).join('');
+$('chips').onclick=e=>{const b=e.target.closest('.chip');if(!b)return;const p=PRE[+b.dataset.i];$('fcode').value=p[0];$('fname').value=p[1];$('fflag').value=p[2];$('fnameen').value=p[3];const o=C.find(x=>x.code===p[0]);if(o){$('fbuy').value=hasP(o.buy)?o.buy:'';$('fsell').value=hasP(o.sell)?o.sell:'';$('fvis').checked=o.visible!==false;if(o.nameEn)$('fnameen').value=o.nameEn;$('fnote').value=o.note||'';$('fnoteen').value=o.noteEn||''}$('fbuy').focus()};
+
+/* ===== منطق الحفظ ===== */
+function build(code,buy,sell,extra){
+  buy=hasP(buy)?+buy:0;sell=hasP(sell)?+sell:0;
+  const m=sell>0?sell:buy,old=C.find(x=>x.code===code);let prev,hist;
+  const om=old?(hasP(old.sell)?+old.sell:(hasP(old.buy)?+old.buy:0)):0;
+  if(!old){prev=m;hist=[m]}
+  else if(om!==m){prev=om||m;hist=[...(old.hist||[]),m].slice(-20)}
+  else{prev=old.prev!=null?old.prev:m;hist=old.hist&&old.hist.length?old.hist:[m]}
+  const order=old&&old.order!=null?old.order:(C.reduce((mx,x)=>Math.max(mx,x.order||0),0)+1);
+  return Object.assign({buy,sell,prev,hist,order,ts:Date.now()},extra||{})}
+$('bsave').onclick=async()=>{
+  const code=$('fcode').value.trim().toUpperCase().replace(/[^A-Z0-9_]/g,''),name=$('fname').value.trim(),buy=+$('fbuy').value||0,sell=+$('fsell').value||0;
+  if(!code||!name){toast('⚠️ أدخل الرمز والاسم');return}
+  if(!hasP(buy)&&!hasP(sell)){toast('⚠️ أدخل سعراً واحداً على الأقل (شراء أو بيع)');return}
+  try{await CUR().doc(code).set(build(code,buy,sell,{name,nameEn:$('fnameen').value.trim(),note:$('fnote').value.trim(),noteEn:$('fnoteen').value.trim(),flag:$('fflag').value.trim()||'💵',visible:$('fvis').checked}),{merge:true});await touch();delete dirty[code];toast('✅ تم حفظ '+code);clr();$('addCard').classList.remove('open')}catch(e){fail(e)}};
+function clr(){['fcode','fname','fnameen','fnote','fnoteen','fflag','fbuy','fsell'].forEach(i=>$(i).value='');$('fvis').checked=true;$('ft').textContent='➕ إضافة / تعديل عملة'}
+$('bclr').onclick=clr;
+
+/* ===== القائمة ===== */
+function sorted(){return C.slice().sort((a,b)=>(a.order||0)-(b.order||0))}
+function drawStats(){$('n1').textContent=C.length;$('n2').textContent=C.filter(x=>x.visible!==false).length;
+  const t=S.lastUpdate;$('n3').textContent=t?new Date(t).toLocaleTimeString('ar-EG',{hour:'2-digit',minute:'2-digit'}):'—'}
+function drawList(){
+  drawStats();
+  $('list').innerHTML=sorted().map(x=>{const d=dirty[x.code]||{},b=d.buy!=null?d.buy:x.buy,s=d.sell!=null?d.sell:x.sell;
+    return`<div class="cr${x.visible===false?' hid':''}${dirty[x.code]?' dirty':''}" data-c="${esc(x.code)}">
+<div class="fl">${esc(x.flag||'💵')}</div><div class="in"><b>${esc(x.name)}</b><span>${esc(x.code)}${x.visible===false?' · مخفية':''}</span>${x.note?`<span style="display:block;color:var(--gold);margin-top:2px">📝 ${esc(x.note)}</span>`:''}</div>
+<div class="ed"><label>شراء<input data-f="buy" type="number" inputmode="decimal" placeholder="—" value="${hasP(b)?esc(b):''}"></label><label>بيع<input data-f="sell" type="number" inputmode="decimal" placeholder="—" value="${hasP(s)?esc(s):''}"></label></div>
+<div class="ac"><button class="s" data-a="up">▲</button><button class="s" data-a="dn">▼</button><button class="s" data-a="ed">✎</button><button class="s" data-a="vi">${x.visible===false?'👁':'🙈'}</button><button class="d" data-a="del">🗑</button></div></div>`}).join('')||'<div style="text-align:center;color:var(--mut);padding:20px">لا توجد عملات — أضف أول عملة من الأعلى</div>';
+  const n=Object.keys(dirty).length;$('sav').classList.toggle('on',n>0);$('savn').textContent=n?`لديك ${n} تغيير غير محفوظ`:''}
+$('list').oninput=e=>{const f=e.target.dataset.f;if(!f)return;const r=e.target.closest('.cr'),c=r.dataset.c;
+  const d=dirty[c]||(dirty[c]={});d[f]=e.target.value;
+  r.classList.add('dirty');const n=Object.keys(dirty).length;$('sav').classList.add('on');$('savn').textContent=`لديك ${n} تغيير غير محفوظ`};
+$('list').onclick=async e=>{const b=e.target.closest('button[data-a]');if(!b)return;const c=b.closest('.cr').dataset.c,x=C.find(y=>y.code===c),a=b.dataset.a;
+  try{
+    if(a==='ed'){$('fcode').value=x.code;$('fname').value=x.name;$('fnameen').value=x.nameEn||'';$('fnote').value=x.note||'';$('fnoteen').value=x.noteEn||'';$('fflag').value=x.flag||'';$('fbuy').value=hasP(x.buy)?x.buy:'';$('fsell').value=hasP(x.sell)?x.sell:'';$('fvis').checked=x.visible!==false;$('ft').textContent='✎ تعديل '+x.code;$('addCard').classList.add('open');scrollTo({top:0,behavior:'smooth'})}
+    else if(a==='vi'){await CUR().doc(c).set({visible:x.visible===false},{merge:true});await touch();toast(x.visible===false?'تم الإظهار':'تم الإخفاء')}
+    else if(a==='del'){if(confirm('حذف '+x.name+' نهائياً؟')){await CUR().doc(c).delete();delete dirty[c];await touch();toast('🗑 تم الحذف')}}
+    else{const L=sorted(),i=L.findIndex(y=>y.code===c),j=a==='up'?i-1:i+1;if(j<0||j>=L.length)return;[L[i],L[j]]=[L[j],L[i]];
+      const bt=db.batch();L.forEach((y,k)=>bt.set(CUR().doc(y.code),{order:k+1},{merge:true}));await bt.commit()}
+  }catch(er){fail(er)}};
+$('bsall').onclick=async()=>{
+  const ks=Object.keys(dirty);if(!ks.length)return;
+  const val=k=>{const o=C.find(x=>x.code===k),d=dirty[k];return[+(d.buy!=null?d.buy:o.buy)||0,+(d.sell!=null?d.sell:o.sell)||0]};
+  for(const k of ks){const[b,s]=val(k);if(!hasP(b)&&!hasP(s)){toast('⚠️ أدخل سعراً واحداً على الأقل في '+k);return}}
+  $('bsall').disabled=true;
+  try{const bt=db.batch();ks.forEach(k=>{const[b,s]=val(k);bt.set(CUR().doc(k),build(k,b,s),{merge:true})});
+    bt.set(SET(),{lastUpdate:Date.now()},{merge:true});await bt.commit();dirty={};toast('✅ تم حفظ '+ks.length+' عملة');drawList()}
+  catch(e){fail(e)}$('bsall').disabled=false};
+
+/* ===== الدردشة ===== */
+const tfmt=ts=>ts?new Date(ts).toLocaleString('ar-EG',{hour:'2-digit',minute:'2-digit',day:'numeric',month:'numeric'}):'';
+function drawChats(){
+  const tot=CHATS.reduce((s,c)=>s+(+c.unreadAdmin||0),0);$('tbc').textContent=tot?' ('+tot+')':'';
+  $('chl').innerHTML=CHATS.map(c=>`<div class="cr" data-id="${esc(c.id)}" style="cursor:pointer"><div class="fl">💬</div><div class="in"><b>${esc(c.name||('زائر '+c.id.slice(0,5)))}</b><span>${esc(c.lastMsg||'')}</span></div>${+c.unreadAdmin>0?`<span class="bdg">${+c.unreadAdmin}</span>`:''}<span style="font-size:11px;color:var(--mut)">${tfmt(c.lastTs)}</span></div>`).join('')||'<div style="text-align:center;color:var(--mut);padding:20px">لا توجد محادثات بعد</div>';
+  if(openId){const c=CHATS.find(x=>x.id===openId);if(c)$('thn').textContent=c.name||('زائر '+c.id.slice(0,5))}}
+$('chl').onclick=e=>{const r=e.target.closest('.cr');if(r)openThread(r.dataset.id)};
+function openThread(id){
+  openId=id;$('chl-card').style.display='none';$('cht').style.display='block';$('tmsgs').dataset.f='';
+  const c=CHATS.find(x=>x.id===id);$('thn').textContent=c?(c.name||('زائر '+id.slice(0,5))):'';
+  if(thUnsub)thUnsub();
+  thUnsub=CH().doc(id).collection('messages').orderBy('ts').onSnapshot(s=>{
+    const el=$('tmsgs'),near=el.scrollHeight-el.scrollTop-el.clientHeight<120;
+    el.innerHTML=s.docs.map(d=>{const m=d.data();return`<div class="bb ${m.from==='admin'?'a':'u'}">${esc(m.text)}<small>${tfmt(m.ts)}</small></div>`}).join('');
+    if(near||el.dataset.f!=='1'){el.scrollTop=el.scrollHeight;el.dataset.f='1'}
+    const cc=CHATS.find(x=>x.id===id);if(cc&&+cc.unreadAdmin>0)CH().doc(id).set({unreadAdmin:0},{merge:true}).catch(()=>{})},fail);
+  CH().doc(id).set({unreadAdmin:0},{merge:true}).catch(()=>{})}
+$('thb').onclick=()=>{if(thUnsub){thUnsub();thUnsub=null}openId=null;$('cht').style.display='none';$('chl-card').style.display='block'};
+async function sendReply(){
+  const inp=$('rin'),txt=inp.value.trim();if(!txt||!openId)return;inp.value='';const now=Date.now(),ref=CH().doc(openId);
+  try{const b=db.batch();
+    b.set(ref,{lastMsg:'↩ '+txt.slice(0,120),lastTs:now,unreadAdmin:0,unreadUser:firebase.firestore.FieldValue.increment(1)},{merge:true});
+    b.set(ref.collection('messages').doc(),{from:'admin',text:txt,ts:now});
+    await b.commit()}catch(e){inp.value=txt;fail(e)}}
+$('rsend').onclick=sendReply;
+$('rin').onkeydown=e=>{if(e.key==='Enter'){e.preventDefault();sendReply()}};
+$('thd').onclick=async()=>{
+  if(!openId||!confirm('حذف هذه المحادثة نهائياً؟'))return;const id=openId;
+  try{const ms=await CH().doc(id).collection('messages').get();const b=db.batch();ms.docs.forEach(d=>b.delete(d.ref));b.delete(CH().doc(id));await b.commit();$('thb').click();toast('🗑 تم حذف المحادثة')}catch(e){fail(e)}};
+
+/* ===== الرسالة ===== */
+function prev(){const p=$('pv');p.textContent=$('fmsg').value.trim()||'—';p.className='pv '+$('ftype').value}
+$('fmsg').oninput=prev;$('ftype').onchange=prev;
+$('bpub').onclick=async()=>{const m=$('fmsg').value.trim();if(!m){toast('⚠️ اكتب نص الرسالة');return}
+  try{await SET().set({msg:m,msgType:$('ftype').value,msgOn:true,msgTs:Date.now(),lastUpdate:Date.now()},{merge:true});toast('✅ تم نشر الرسالة للجميع')}catch(e){fail(e)}};
+$('bhide').onclick=async()=>{try{await SET().set({msgOn:false},{merge:true});toast('تم إخفاء الرسالة')}catch(e){fail(e)}};
+function fillSettings(){
+  if(!loaded.m||document.activeElement!==$('fmsg')){if(!loaded.m){$('fmsg').value=S.msg||'';$('ftype').value=S.msgType||'info';loaded.m=1;prev()}}
+  $('mst').textContent=S.msgOn&&S.msg?'🟢 الرسالة ظاهرة حالياً للمستخدمين':'⚪ لا توجد رسالة ظاهرة';
+  if(!loaded.s){$('sfoot').value=S.foot||'';$('sfx').value=S.fx||'glass';$('sled').value=S.led||'rainbow';$('sfxs').value=S.fxs||'normal';$('sbg').value=S.bg||'cycle';loaded.s=1}}
+$('bfx').onclick=async()=>{try{await SET().set({fx:$('sfx').value,led:$('sled').value,fxs:$('sfxs').value,bg:$('sbg').value},{merge:true});toast('✅ تم حفظ التأثيرات')}catch(e){fail(e)}};
+$('bset').onclick=async()=>{try{await SET().set({foot:$('sfoot').value.trim()},{merge:true});toast('✅ تم حفظ الإعدادات')}catch(e){fail(e)}};
+
+/* ===== الزوار ===== */
+const DI={Android:'🤖',iOS:'🍎',Windows:'🖥',Mac:'💻',Linux:'🐧',Other:'📱'};
+const vtf=ts=>ts?new Date(ts).toLocaleString('ar-EG',{day:'numeric',month:'numeric',hour:'2-digit',minute:'2-digit'}):'—';
+function drawVisitors(){
+  const t0=new Date().setHours(0,0,0,0),w=t0-6*864e5,l=x=>+x.last||0,f=x=>+x.first||+x.last||0;
+  $('vs1').textContent=V.length;
+  $('vs2').textContent=V.filter(x=>l(x)>=t0).length;
+  $('vs3').textContent=V.filter(x=>l(x)>=w).length;
+  $('vs4').textContent=V.reduce((s,x)=>s+(+x.visits||0),0);
+  const dv={};V.forEach(x=>{const d=x.dev||'Other';dv[d]=(dv[d]||0)+1});
+  $('vdev').innerHTML=Object.keys(dv).sort((a,b)=>dv[b]-dv[a]).map(k=>`<span class="chip">${DI[k]||'📱'} ${esc(k)}: ${dv[k]}</span>`).join('');
+  const fl=$('vflt').value,so=$('vsort').value,q=$('vq').value.trim().toLowerCase();let L=V.slice();
+  if(fl==='today')L=L.filter(x=>l(x)>=t0);else if(fl==='7')L=L.filter(x=>l(x)>=w);else if(fl==='new')L=L.filter(x=>f(x)>=t0);else if(fl==='named')L=L.filter(x=>x.name);
+  if(q)L=L.filter(x=>String(x.name||'').toLowerCase().includes(q)||String(x.id).toLowerCase().includes(q));
+  L.sort(so==='most'?(a,b)=>(+b.visits||0)-(+a.visits||0):so==='old'?(a,b)=>f(a)-f(b):(a,b)=>l(b)-l(a));
+  $('vlist').innerHTML=L.slice(0,300).map((x,i)=>{const sid=esc(String(x.id).slice(0,6));
+    return`<div class="cr"><div class="fl">${DI[x.dev]||'📱'}</div><div class="in"><b>#${i+1} · ${x.name?`<span class="vn">${esc(x.name)}</span>`:'زائر '+sid}</b>${x.name?`<span style="display:block">رقم الجهاز: ${sid}</span>`:''}<span style="display:block">أول زيارة: ${vtf(f(x))}</span><span style="display:block">آخر زيارة: ${vtf(l(x))} · ${x.lang==='en'?'EN':'AR'}</span></div><button class="s vrn" data-vid="${esc(x.id)}" title="تغيير الاسم">✎</button><span class="bdg" style="background:var(--glass2);color:var(--tx);border:1px solid var(--bd)">${+x.visits||1} مرة</span></div>`}).join('')||'<div style="text-align:center;color:var(--mut);padding:20px">لا يوجد زوار</div>'}
+$('vflt').onchange=drawVisitors;$('vsort').onchange=drawVisitors;$('vq').oninput=drawVisitors;
+$('vlist').onclick=async e=>{
+  const b=e.target.closest('button[data-vid]');if(!b)return;
+  const id=b.dataset.vid,x=V.find(y=>y.id===id);if(!x)return;
+  const n=prompt('اسم الزائر (اتركه فارغاً لحذف الاسم):',x.name||'');
+  if(n===null)return;
+  const nm=n.trim().slice(0,40);
+  try{
+    await db.collection('fx_visitors').doc(id).set({name:nm?nm:firebase.firestore.FieldValue.delete()},{merge:true});
+    toast(nm?'✅ تم حفظ الاسم':'🗑 تم حذف الاسم')
+  }catch(er){fail(er)}};
+</script></body></html>
