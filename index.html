@@ -232,8 +232,8 @@ body{min-height:100vh;color:var(--tx);background:linear-gradient(160deg,var(--bg
 <div class="hw">
   <button class="mb" id="bmn" aria-label="menu"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round"><path d="M4 6h16M4 12h16M4 18h16"></path></svg><i class="bdot" id="bdot"></i></button>
   <div class="hd glass">
-    <h1 id="ttl"></h1>
-    <div class="sub" data-i="all"></div>
+    <h1 id="ttl">أسعار العملات الأجنبية مقابل الجنيه السوداني</h1>
+    <div class="sub" data-i="all"></div><h2 style="font-size:13px;font-weight:700;text-align:center;margin:4px 0 0">أسعار بيع وشراء العملات الأجنبية مقابل الجنيه السوداني اليوم</h2>
     <div class="hr">
       <div class="live" id="lv"><i></i><span id="lt"></span></div>
     </div>
@@ -302,7 +302,7 @@ let lang=LS.g('fx_lang')==='en'?'en':'ar',themeName=LS.g('fx_theme')||'default';
 
 /* ===== النصوص (عربي / إنجليزي) ===== */
 const T={
- ar:{title:'أسعار الجنيه السوداني في السوق الموازي',upd:'آخر تحديث: ',direct:'أسعار مباشرة',offline:'📡 لا يوجد اتصال — تُعرض آخر أسعار محفوظة',search:'ابحث عن عملة...',buy:'شراء',sell:'بيع',sdg:'ج.س',nores:'لا توجد نتائج',nocur:'لا توجد عملات بعد',
+ ar:{title:'أسعار العملات الأجنبية مقابل الجنيه السوداني',upd:'آخر تحديث: ',direct:'أسعار مباشرة',offline:'📡 لا يوجد اتصال — تُعرض آخر أسعار محفوظة',search:'ابحث عن عملة...',buy:'شراء',sell:'بيع',sdg:'ج.س',nores:'لا توجد نتائج',nocur:'لا توجد عملات بعد',
   foot:'الأسعار استرشادية وقد تختلف من مكان لآخر',all:'جميع الأسعار مقابل الجنيه السوداني (SDG)',credit:'الخدمة مقدمة من مؤسسة المثنى للإبداع الرقمي',rights:'جميع الحقوق محفوظة لسنة 2026™',
   amount:'المبلغ بـ ',eq:'يعادل بالجنيه السوداني',close:'إغلاق',menu:'القائمة',lang:'اللغة',theme:'المظهر',th_default:'أساسي',th_red:'أحمر',th_light:'فاتح',th_dark:'ليلي',actions:'خيارات',share:'مشاركة الأسعار',chat:'مراسلة الإدارة',contact:'التواصل',whatsapp:'واتساب',email:'البريد الإلكتروني',
   copied:'تم نسخ الأسعار',chat_title:'مراسلة الإدارة',chat_ph:'اكتب رسالتك...',chat_name:'اسمك (اختياري)',chat_hello:'👋 أهلاً بك! اكتب رسالتك وسيصلك رد الإدارة هنا مباشرة.',chat_err:'تعذّر الاتصال بالدردشة، حاول لاحقاً',chat_sendfail:'لم تُرسل الرسالة',
@@ -378,7 +378,7 @@ let tt;function toast(s,ms){const e=$('toast');e.textContent=s;e.classList.add('
 /* ===== الرسم ===== */
 function applyFx(){const r=document.documentElement,sp={slow:1.8,normal:1,fast:.55}[S.fxs||'normal']||1;r.dataset.fx=S.fx||'glass';r.dataset.led=S.led||'rainbow';r.dataset.bg=S.bg||'cycle';r.style.setProperty('--sp',sp)}
 function drawHead(){
-  applyFx();$('ttl').textContent=t('title');document.title=t('title');
+  applyFx();$('ttl').textContent=t('title');document.title=lang==='ar'?'أسعار العملات الأجنبية مقابل الجنيه السوداني اليوم في السوق الموازي':t('title');
   $('ft').innerHTML=esc(lang==='ar'&&S.foot?S.foot:t('foot'))+'<a class="svc" href="'+PLAY+'" target="_blank" rel="noopener">'+t('credit')+'</a><div class="rts">'+t('rights')+'</div>';
   drawTime()}
 function drawTime(){$('lt').textContent=S.lastUpdate?t('upd')+ago(S.lastUpdate):t('direct')}
